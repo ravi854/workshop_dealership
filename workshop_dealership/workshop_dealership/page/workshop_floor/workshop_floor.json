@@ -1,0 +1,34 @@
+{
+ "content": null,
+ "creation": "2026-12-14 13:30:10.102150",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-14 13:30:10.102150",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "workshop-floor",
+ "owner": "Administrator",
+ "page_name": "workshop-floor",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Workshop Manager"
+  },
+  {
+   "role": "Workshop Technician"
+  },
+  {
+   "role": "Stock User"
+  }
+ ],
+ "script": null,
+ "shared_page": 0,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Workshop Mobile Floor",
+ "type": ""
+}

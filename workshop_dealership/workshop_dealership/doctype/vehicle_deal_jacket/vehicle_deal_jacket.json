@@ -1,0 +1,159 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "DEAL-.YY.-.#####",
+ "creation": "2026-12-12 12:49:21.910622",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "vehicle",
+  "customer",
+  "salesperson",
+  "deal_type",
+  "finance_house",
+  "selling_price",
+  "on_the_road_fee",
+  "extras_total",
+  "has_trade_in",
+  "trade_in_vehicle",
+  "trade_in_allowance",
+  "trade_in_settlement",
+  "net_payable",
+  "sales_invoice_ref",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vehicle",
+   "options": "Vehicle Unit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "salesperson",
+   "fieldtype": "Link",
+   "label": "Salesperson",
+   "options": "Employee"
+  },
+  {
+   "default": "Cash",
+   "fieldname": "deal_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Deal Type",
+   "options": "Cash\nBank Finance\nRent-to-Own"
+  },
+  {
+   "fieldname": "finance_house",
+   "fieldtype": "Data",
+   "label": "Finance House"
+  },
+  {
+   "fieldname": "selling_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Selling Price",
+   "reqd": 1
+  },
+  {
+   "fieldname": "on_the_road_fee",
+   "fieldtype": "Currency",
+   "label": "On-The-Road / NaTIS Fee"
+  },
+  {
+   "fieldname": "extras_total",
+   "fieldtype": "Currency",
+   "label": "Extras Total"
+  },
+  {
+   "default": "0",
+   "fieldname": "has_trade_in",
+   "fieldtype": "Check",
+   "label": "Has Trade-In"
+  },
+  {
+   "fieldname": "trade_in_vehicle",
+   "fieldtype": "Link",
+   "label": "Trade-In Vehicle",
+   "options": "Vehicle Unit"
+  },
+  {
+   "fieldname": "trade_in_allowance",
+   "fieldtype": "Currency",
+   "label": "Trade-In Allowance"
+  },
+  {
+   "fieldname": "trade_in_settlement",
+   "fieldtype": "Currency",
+   "label": "Trade-In Settlement"
+  },
+  {
+   "fieldname": "net_payable",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Net Payable",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_invoice_ref",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Vehicle Deal Jacket",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-12 12:49:21.910622",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "Vehicle Deal Jacket",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

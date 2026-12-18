@@ -1,0 +1,31 @@
+{
+ "content": null,
+ "creation": "2026-12-14 17:56:07.051570",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-14 17:56:07.051570",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "biometric-kiosk",
+ "owner": "Administrator",
+ "page_name": "biometric-kiosk",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Workshop Manager"
+  },
+  {
+   "role": "Workshop Technician"
+  }
+ ],
+ "script": null,
+ "shared_page": 0,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Workshop Biometric Kiosk",
+ "type": ""
+}

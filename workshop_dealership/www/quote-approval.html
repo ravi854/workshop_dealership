@@ -1,0 +1,157 @@
+{% extends "templates/web.html" %}
+{% block title %}Quotation Approval — {{ qtn.name if valid else "Workshop Portal" }}{% endblock %}
+
+{% block page_content %}
+<div style="max-width:780px;margin:24px auto;padding:0 14px;font-family:system-ui,-apple-system,sans-serif;">
+  {% if not valid %}
+    <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:20px;border-radius:10px;text-align:center;">
+      <h3 style="margin-top:0;">Unable to Load Quotation</h3>
+      <p style="margin-bottom:0;">{{ error_msg }}</p>
+    </div>
+  {% else %}
+    <div style="background:#0f172a;color:#ffffff;padding:20px 24px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.6px;color:#94a3b8;">Online Repair Estimate &amp; Approval</div>
+        <h2 style="margin:4px 0 0 0;font-size:22px;color:#ffffff;">{{ company_name }}</h2>
+        {% if company_vat %}<div style="font-size:12px;color:#cbd5e1;">VAT Reg: {{ company_vat }}</div>{% endif %}
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:18px;font-weight:800;">{{ qtn.name }}</div>
+        <div style="font-size:12.5px;color:#cbd5e1;">Date: {{ frappe.utils.formatdate(qtn.transaction_date, "dd MMM yyyy") }}</div>
+      </div>
+    </div>
+
+    <div style="background:#ffffff;border:1px solid #cbd5e1;border-top:none;padding:20px 24px;border-radius:0 0 10px 10px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:18px;background:#f8fafc;padding:14px;border-radius:8px;border:1px solid #e2e8f0;">
+        <div>
+          <div style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Customer</div>
+          <div style="font-size:15px;font-weight:700;color:#0f172a;">{{ qtn.customer_name }}</div>
+        </div>
+        {% if vehicle_reg or vehicle_model %}
+        <div>
+          <div style="font-size:11px;text-transform:uppercase;color:#64748b;font-weight:700;">Vehicle Details</div>
+          <div style="font-size:14px;font-weight:700;color:#0f172a;">{{ vehicle_reg }} {{ vehicle_model }}</div>
+          {% if vin_number %}<div style="font-size:12px;color:#475569;">VIN: {{ vin_number }} {% if odometer_in %}&bull; {{ odometer_in }} km{% endif %}</div>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if work_to_be_done %}
+      <div style="margin-bottom:18px;padding:12px 14px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:6px;">
+        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:#1d4ed8;margin-bottom:4px;">Scope of Work</div>
+        <div style="font-size:13.5px;color:#1e293b;">{{ work_to_be_done | safe }}</div>
+      </div>
+      {% endif %}
+
+      <div style="overflow-x:auto;margin-bottom:16px;">
+        <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+          <thead>
+            <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
+              <th style="padding:9px 8px;text-align:left;">Item / Labour Description</th>
+              <th style="padding:9px 8px;text-align:right;">Qty</th>
+              <th style="padding:9px 8px;text-align:right;">Unit Price</th>
+              <th style="padding:9px 8px;text-align:right;">Amount (Excl.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in qtn.items %}
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:9px 8px;">
+                <b>{{ item.item_name }}</b>
+                {% if item.description and item.description != item.item_name %}
+                  <div style="font-size:12px;color:#64748b;">{{ item.description | striptags }}</div>
+                {% endif %}
+              </td>
+              <td style="padding:9px 8px;text-align:right;">{{ item.qty }}</td>
+              <td style="padding:9px 8px;text-align:right;">R {{ "{:,.2f}".format(item.rate) }}</td>
+              <td style="padding:9px 8px;text-align:right;font-weight:600;">R {{ "{:,.2f}".format(item.amount) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="max-width:320px;margin-left:auto;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;margin-bottom:22px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13.5px;">
+          <span style="color:#475569;">Subtotal (Excl. VAT):</span>
+          <b>R {{ "{:,.2f}".format(qtn.net_total) }}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13.5px;">
+          <span style="color:#475569;">VAT (15%):</span>
+          <b>R {{ "{:,.2f}".format(qtn.total_taxes_and_charges) }}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;border-top:2px solid #0f172a;padding-top:8px;font-size:16px;font-weight:800;color:#0f172a;">
+          <span>Total (Incl. VAT):</span>
+          <span>R {{ "{:,.2f}".format(qtn.grand_total) }}</span>
+        </div>
+      </div>
+
+      <div id="approval-box">
+        {% if portal_status == "Approved" %}
+          <div style="background:#f0fdf4;border:1px solid #86efac;color:#166534;padding:16px;border-radius:8px;text-align:center;">
+            <h4 style="margin:0 0 4px 0;">✅ Quotation Approved</h4>
+            <p style="margin:0;font-size:13.5px;">Approved by <b>{{ qtn.custom_portal_approved_by }}</b>. Our workshop team has been notified to proceed.</p>
+          </div>
+        {% elif portal_status == "Declined" %}
+          <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:16px;border-radius:8px;text-align:center;">
+            <h4 style="margin:0 0 4px 0;">❌ Quotation Declined</h4>
+            <p style="margin:0;font-size:13.5px;">Declined by <b>{{ qtn.custom_portal_approved_by }}</b>.</p>
+          </div>
+        {% else %}
+          <div style="border-top:1px solid #e2e8f0;padding-top:18px;">
+            <h4 style="margin:0 0 10px 0;color:#0f172a;">Authorize or Decline This Estimate</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Your Full Name *</label>
+                <input type="text" id="approver_name" class="form-control" placeholder="e.g. John Doe" required>
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Order / Claim No. or Notes (Optional)</label>
+                <input type="text" id="customer_notes" class="form-control" placeholder="e.g. PO-8841 or Proceed with service">
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="button" onclick="sendDecision('Approved')" style="background:#16a34a;color:#ffffff;border:none;padding:11px 22px;border-radius:7px;font-weight:700;font-size:14px;cursor:pointer;">
+                ✅ Approve Quotation (R {{ "{:,.2f}".format(qtn.grand_total) }})
+              </button>
+              <button type="button" onclick="sendDecision('Declined')" style="background:#dc2626;color:#ffffff;border:none;padding:11px 18px;border-radius:7px;font-weight:700;font-size:14px;cursor:pointer;">
+                Decline Quotation
+              </button>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+function sendDecision(decision) {
+    const name = (document.getElementById("approver_name").value || "").trim();
+    const notes = (document.getElementById("customer_notes").value || "").trim();
+    if (!name) {
+        alert("Please enter your Full Name before submitting.");
+        return;
+    }
+    if (!confirm(`Confirm you want to mark Quotation {{ qtn.name if valid else '' }} as ${decision}?`)) {
+        return;
+    }
+    frappe.call({
+        method: "workshop_dealership.www.quote-approval.submit_quote_decision",
+        args: {
+            qtn_name: "{{ qtn.name if valid else '' }}",
+            token: "{{ token if valid else '' }}",
+            decision: decision,
+            approver_name: name,
+            customer_notes: notes
+        },
+        freeze: true,
+        callback(r) {
+            if (r.message) {
+                location.reload();
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

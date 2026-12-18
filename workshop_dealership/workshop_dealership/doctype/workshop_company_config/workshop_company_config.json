@@ -1,0 +1,161 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-18 12:56:49.516987",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "default_parts_warehouse",
+  "workshop_wip_account",
+  "workshop_cogs_account",
+  "pastel_sales_contra",
+  "pastel_purchases_contra",
+  "job_card_naming_series",
+  "invoice_naming_series",
+  "naming_series_sec",
+  "quotation_naming_series",
+  "sales_order_naming_series",
+  "naming_series_col",
+  "material_request_naming_series",
+  "purchase_order_naming_series",
+  "purchase_invoice_naming_series",
+  "stock_entry_naming_series",
+  "payment_entry_naming_series",
+  "inspection_in_naming_series",
+  "inspection_out_naming_series"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "default_parts_warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Default Parts Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "columns": 1,
+   "fieldname": "workshop_wip_account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Workshop WIP Asset Account",
+   "options": "Account"
+  },
+  {
+   "columns": 1,
+   "fieldname": "workshop_cogs_account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Workshop COGS Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "pastel_sales_contra",
+   "fieldtype": "Data",
+   "label": "Pastel Sales Contra GL"
+  },
+  {
+   "fieldname": "pastel_purchases_contra",
+   "fieldtype": "Data",
+   "label": "Pastel Purchases Contra GL"
+  },
+  {
+   "columns": 2,
+   "description": "e.g. RND-JC-.YY.-.#####",
+   "fieldname": "job_card_naming_series",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Job Card Naming Series"
+  },
+  {
+   "columns": 2,
+   "description": "e.g. RND-INV-.YY.-.#####",
+   "fieldname": "invoice_naming_series",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Sales Invoice Naming Series"
+  },
+  {
+   "fieldname": "naming_series_sec",
+   "fieldtype": "Section Break",
+   "label": "Custom Document Naming Series Overrides"
+  },
+  {
+   "fieldname": "quotation_naming_series",
+   "fieldtype": "Data",
+   "label": "Quotation Naming Series"
+  },
+  {
+   "fieldname": "sales_order_naming_series",
+   "fieldtype": "Data",
+   "label": "Sales Order Naming Series"
+  },
+  {
+   "fieldname": "naming_series_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "material_request_naming_series",
+   "fieldtype": "Data",
+   "label": "Material Request Naming Series"
+  },
+  {
+   "fieldname": "purchase_order_naming_series",
+   "fieldtype": "Data",
+   "label": "Purchase Order Naming Series"
+  },
+  {
+   "fieldname": "purchase_invoice_naming_series",
+   "fieldtype": "Data",
+   "label": "Purchase Invoice Naming Series"
+  },
+  {
+   "fieldname": "stock_entry_naming_series",
+   "fieldtype": "Data",
+   "label": "Stock Entry Naming Series"
+  },
+  {
+   "fieldname": "payment_entry_naming_series",
+   "fieldtype": "Data",
+   "label": "Payment Entry Naming Series"
+  },
+  {
+   "fieldname": "inspection_in_naming_series",
+   "fieldtype": "Data",
+   "label": "Incoming Inspection (M) Series"
+  },
+  {
+   "fieldname": "inspection_out_naming_series",
+   "fieldtype": "Data",
+   "label": "Outgoing Inspection (Out) Series"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-18 15:50:38.485923",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "Workshop Company Config",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

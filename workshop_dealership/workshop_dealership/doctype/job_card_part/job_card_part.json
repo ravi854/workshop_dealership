@@ -1,0 +1,136 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-12 12:49:20.888384",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "warehouse",
+  "qty",
+  "cost_rate",
+  "sell_rate",
+  "payer",
+  "amount",
+  "stock_entry_ref",
+  "is_issued",
+  "is_returned",
+  "material_request_ref",
+  "bin_location"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Part Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Part Name",
+   "read_only": 1
+  },
+  {
+   "default": "Stores - A",
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cost_rate",
+   "fieldtype": "Currency",
+   "label": "Cost Rate",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sell_rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Sell Rate",
+   "reqd": 1
+  },
+  {
+   "default": "Customer",
+   "fieldname": "payer",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Payer",
+   "options": "Customer\nInsurance\nWarranty\nInternal Recon"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_entry_ref",
+   "fieldtype": "Data",
+   "label": "Stock Entry",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_issued",
+   "fieldtype": "Check",
+   "label": "Issued",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_returned",
+   "fieldtype": "Check",
+   "label": "Returned",
+   "read_only": 1
+  },
+  {
+   "fieldname": "material_request_ref",
+   "fieldtype": "Link",
+   "label": "Material Request",
+   "options": "Material Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bin_location",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Bin Location",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-14 11:37:04.342825",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "Job Card Part",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

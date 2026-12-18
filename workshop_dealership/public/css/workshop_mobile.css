@@ -1,0 +1,73 @@
+@media (max-width: 768px) {
+    /* Larger thumb-friendly inputs & barcode scanner */
+    .jc-scanner-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+    .jc-barcode-input, .dpl-scan {
+        max-width: 100% !important;
+        height: 44px !important;
+        font-size: 16px !important; /* Prevents iOS auto-zoom on focus */
+    }
+
+    /* Stack Vehicle History & Margin banners cleanly on phones */
+    .vehicle-history-banner, .jc-margin-banner {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+    .vehicle-history-banner .btn {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    /* Prevent squished child table columns on mobile; allow smooth horizontal swipe */
+    [data-page-route^="Form/Workshop Job Card"] .frappe-control[data-fieldtype="Table"] .grid-body,
+    [data-page-route^="Form/Workshop Job Card"] .frappe-control[data-fieldtype="Table"] .grid-heading-row {
+        min-width: 680px;
+    }
+    [data-page-route^="Form/Workshop Job Card"] .frappe-control[data-fieldtype="Table"] .form-grid {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Larger tap targets inside Digital Pick List & Buyout action bars */
+    .pick-row td {
+        padding: 12px 8px !important;
+    }
+    .pick-chk {
+        width: 24px !important;
+        height: 24px !important;
+    }
+    .buyout-action-bar .btn {
+        width: 100%;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+}
+
+/* Fix transparent notification popover background over Workspace */
+.dropdown-notifications .dropdown-menu,
+.notifications-list,
+.notification-list-header,
+.notification-list-body,
+.notification-item-container {
+    background-color: var(--fg-color, #ffffff) !important;
+    opacity: 1 !important;
+}
+
+.dropdown-notifications .dropdown-menu,
+.notifications-list {
+    border: 1px solid var(--border-color, #cbd5e1) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22) !important;
+    z-index: 1060 !important;
+}
+
+[data-theme="dark"] .dropdown-notifications .dropdown-menu,
+[data-theme="dark"] .notifications-list,
+[data-theme="dark"] .notification-list-header,
+[data-theme="dark"] .notification-list-body,
+[data-theme="dark"] .notification-item-container {
+    background-color: #1e293b !important;
+}

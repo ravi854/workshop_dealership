@@ -1,0 +1,109 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-12 12:49:21.322445",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "supplier",
+  "supplier_invoice_no",
+  "description",
+  "cost_price",
+  "markup_percent",
+  "sell_price",
+  "payer",
+  "purchase_invoice_ref",
+  "item_code",
+  "purchase_order_ref"
+ ],
+ "fields": [
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supplier",
+   "options": "Supplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier_invoice_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Supplier Inv #"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Description",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cost_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Cost Price",
+   "permlevel": 1,
+   "reqd": 1
+  },
+  {
+   "default": "25",
+   "fieldname": "markup_percent",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Markup %"
+  },
+  {
+   "fieldname": "sell_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Sell Price",
+   "read_only": 1
+  },
+  {
+   "default": "Customer",
+   "fieldname": "payer",
+   "fieldtype": "Select",
+   "label": "Payer",
+   "options": "Customer\nInsurance\nWarranty\nInternal Recon"
+  },
+  {
+   "fieldname": "purchase_invoice_ref",
+   "fieldtype": "Data",
+   "label": "Purchase Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item (Optional)",
+   "options": "Item"
+  },
+  {
+   "fieldname": "purchase_order_ref",
+   "fieldtype": "Link",
+   "label": "Purchase Order",
+   "options": "Purchase Order",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-14 11:37:04.632291",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "Job Card Buyout",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,382 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "JC-.YY.-.#####",
+ "creation": "2026-12-12 12:49:21.534355",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "job_type",
+  "status",
+  "vehicle",
+  "customer",
+  "insurance_company",
+  "claim_number",
+  "excess_amount",
+  "odometer_in",
+  "odometer_out",
+  "bay_number",
+  "assigned_technician",
+  "parts",
+  "labour",
+  "buyouts",
+  "sundries_percent",
+  "grand_total",
+  "customer_invoice_ref",
+  "insurer_invoice_ref",
+  "amended_from",
+  "quotation_ref",
+  "sales_order_ref",
+  "incoming_inspection_ref",
+  "outgoing_inspection_ref",
+  "time_section",
+  "total_clocked_hours",
+  "time_logs",
+  "auth_section",
+  "is_advance_paid",
+  "advance_amount",
+  "advance_payment_ref",
+  "auth_col_break",
+  "internal_approval_received",
+  "approval_reference",
+  "approved_by_user",
+  "wip_clearing_je",
+  "company"
+ ],
+ "fields": [
+  {
+   "default": "Customer Service / Repair",
+   "fieldname": "job_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Job Type",
+   "options": "Customer Service / Repair\nInsurance Claim\nDealership Vehicle Recon\nWarranty"
+  },
+  {
+   "default": "Check-In",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Check-In\nWaiting Quote Approval\nIn Progress\nWaiting Parts\nQuality Control\nReady\nInvoiced"
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vehicle",
+   "options": "Vehicle Unit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "insurance_company",
+   "fieldtype": "Link",
+   "label": "Insurance Company",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "claim_number",
+   "fieldtype": "Data",
+   "label": "Claim Number"
+  },
+  {
+   "fieldname": "excess_amount",
+   "fieldtype": "Currency",
+   "label": "Excess Amount"
+  },
+  {
+   "fieldname": "odometer_in",
+   "fieldtype": "Int",
+   "label": "Odometer In"
+  },
+  {
+   "fieldname": "odometer_out",
+   "fieldtype": "Int",
+   "label": "Odometer Out"
+  },
+  {
+   "fieldname": "bay_number",
+   "fieldtype": "Data",
+   "label": "Bay / Hoist"
+  },
+  {
+   "fieldname": "assigned_technician",
+   "fieldtype": "Link",
+   "label": "Assigned Technician",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "parts",
+   "fieldtype": "Table",
+   "label": "Parts",
+   "options": "Job Card Part"
+  },
+  {
+   "fieldname": "labour",
+   "fieldtype": "Table",
+   "label": "Labour",
+   "options": "Job Card Labour"
+  },
+  {
+   "fieldname": "buyouts",
+   "fieldtype": "Table",
+   "label": "Buyouts / Sublets",
+   "options": "Job Card Buyout"
+  },
+  {
+   "default": "5",
+   "fieldname": "sundries_percent",
+   "fieldtype": "Percent",
+   "label": "Sundries %"
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Grand Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_invoice_ref",
+   "fieldtype": "Link",
+   "label": "Customer Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "insurer_invoice_ref",
+   "fieldtype": "Link",
+   "label": "Insurer Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Workshop Job Card",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "quotation_ref",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_order_ref",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "incoming_inspection_ref",
+   "fieldtype": "Link",
+   "label": "Incoming Inspection (M)",
+   "options": "Inspection_M",
+   "read_only": 1
+  },
+  {
+   "fieldname": "outgoing_inspection_ref",
+   "fieldtype": "Link",
+   "label": "Outgoing Inspection (Out)",
+   "options": "Inspection_Out",
+   "read_only": 1
+  },
+  {
+   "fieldname": "time_section",
+   "fieldtype": "Section Break",
+   "label": "Technician Time Clocking"
+  },
+  {
+   "fieldname": "total_clocked_hours",
+   "fieldtype": "Float",
+   "label": "Total Clocked Hours",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "time_logs",
+   "fieldtype": "Table",
+   "label": "Technician Time Logs",
+   "options": "Job Card Time Log"
+  },
+  {
+   "fieldname": "auth_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Deposit & Internal Authorization"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_advance_paid",
+   "fieldtype": "Check",
+   "label": "Advance / Deposit Paid"
+  },
+  {
+   "depends_on": "eval:doc.is_advance_paid",
+   "fieldname": "advance_amount",
+   "fieldtype": "Currency",
+   "label": "Advance Amount (R)"
+  },
+  {
+   "depends_on": "eval:doc.is_advance_paid",
+   "fieldname": "advance_payment_ref",
+   "fieldtype": "Link",
+   "label": "Payment Entry / Receipt Ref",
+   "options": "Payment Entry"
+  },
+  {
+   "fieldname": "auth_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "internal_approval_received",
+   "fieldtype": "Check",
+   "label": "Internal / Account Approval Received"
+  },
+  {
+   "depends_on": "eval:doc.internal_approval_received",
+   "fieldname": "approval_reference",
+   "fieldtype": "Data",
+   "label": "PO / Claim / Manager Auth Ref"
+  },
+  {
+   "depends_on": "eval:doc.internal_approval_received",
+   "fieldname": "approved_by_user",
+   "fieldtype": "Link",
+   "label": "Authorized By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wip_clearing_je",
+   "fieldtype": "Link",
+   "label": "WIP Clearing Journal Entry",
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "default": "A1ITS",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-18 12:54:40.309542",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "Workshop Job Card",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Workshop Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Workshop Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

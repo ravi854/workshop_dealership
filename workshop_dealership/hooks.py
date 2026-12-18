@@ -11,15 +11,15 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "workshop_dealership",
-# 		"logo": "/assets/workshop_dealership/logo.png",
-# 		"title": "Workshop Dealership",
-# 		"route": "/workshop_dealership",
-# 		"has_permission": "workshop_dealership.api.permission.has_app_permission",
-# 	}
-# ]
+add_to_apps_screen = [
+    {
+        "name": "workshop_dealership",
+        "logo": "/assets/workshop_dealership/images/logo.svg",
+        "title": "Workshop & Dealership",
+        "route": "/desk/workshop-job-card",
+        "route": "/desk/workshop-board",
+    }
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to
@@ -35,6 +35,9 @@ app_license = "mit"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/workshop_dealership/css/workshop_dealership.css"
+app_include_css = "/assets/workshop_dealership/css/workshop_mobile.css"
+app_include_js = "/assets/workshop_dealership/js/workshop_print_whatsapp.js",
+
 # app_include_js = "/assets/workshop_dealership/js/workshop_dealership.js"
 
 # include js, css files in header of web template
@@ -57,6 +60,12 @@ app_license = "mit"
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+doctype_js = {
+    "Material Request": "public/js/mr_alert.js",
+    "Quotation": "public/js/quotation_job_card.js",
+    "Sales Order": "public/js/sales_order_job_card.js",
+    "Inspection_M": "public/js/inspection_m_quote.js",
+}
 
 # Svg Icons
 # ------------------
@@ -166,6 +175,74 @@ app_license = "mit"
 # 		"on_trash": "method"
 # 	}
 # }
+doc_events = {
+    "Purchase Order": {
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "validate": "workshop_dealership.procurement_hooks.sync_po_job_card"
+    },
+    "Purchase Receipt": {
+        "on_submit": "workshop_dealership.procurement_hooks.auto_allocate_received_parts"
+    },
+    "Purchase Invoice": {
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "on_submit": "workshop_dealership.procurement_hooks.auto_allocate_received_parts"
+    },
+    "Payment Entry": {
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "on_submit": "workshop_dealership.procurement_hooks.sync_advance_payment_to_job_card"
+    },
+    "Material Request": {
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "on_submit": "workshop_dealership.procurement_hooks.notify_buyer_on_material_request"
+    },
+    "Stock Entry": {
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "before_submit": "workshop_dealership.procurement_hooks.route_job_card_stock_to_wip"
+    },
+    "Sales Invoice": {
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "validate": "workshop_dealership.procurement_hooks.ensure_sales_order_for_job_card_invoice",
+        "before_save": "workshop_dealership.procurement_hooks.ensure_sales_order_for_job_card_invoice",
+        "before_submit": "workshop_dealership.procurement_hooks.ensure_sales_order_for_job_card_invoice",
+        "on_submit": "workshop_dealership.procurement_hooks.clear_job_card_wip_on_invoice"
+    },
+    "Workshop Job Card": {
+        "after_insert": "workshop_dealership.customer_alerts.on_job_card_status_alert",
+        "on_update": "workshop_dealership.customer_alerts.on_job_card_status_alert",
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "before_save": "workshop_dealership.procurement_hooks.enforce_job_card_status_lock",
+        "on_change": [
+            "workshop_dealership.procurement_hooks.block_kanban_waiting_parts_move",
+            "workshop_dealership.whatsapp_service.trigger_whatsapp_on_status_change",
+        ],
+    },
+    "Inspection_M": {
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "after_insert": "workshop_dealership.procurement_hooks.sync_inspection_to_job_card",
+        "on_update": "workshop_dealership.procurement_hooks.sync_inspection_to_job_card",
+    },
+    "Inspection_Out": {
+        "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
+        "after_insert": "workshop_dealership.procurement_hooks.sync_inspection_to_job_card",
+        "on_update": "workshop_dealership.procurement_hooks.sync_inspection_to_job_card",
+    },
+       "Inspection_M": {
+        "after_insert": "workshop_dealership.procurement_hooks.sync_inspection_to_job_card",
+        "on_update": "workshop_dealership.procurement_hooks.sync_inspection_to_job_card",
+    },
+    "Inspection_Out": {
+        "after_insert": "workshop_dealership.procurement_hooks.sync_inspection_to_job_card",
+        "on_update": "workshop_dealership.procurement_hooks.sync_inspection_to_job_card",
+    },
+    "Sales Invoice": {
+        "validate": "workshop_dealership.procurement_hooks.validate_workshop_sales_invoice",
+        "after_insert": "workshop_dealership.procurement_hooks.sync_invoice_to_job_card",
+        "before_submit": "workshop_dealership.procurement_hooks.validate_workshop_sales_invoice",
+        "on_cancel": "workshop_dealership.procurement_hooks.unlink_invoice_from_job_card",
+        "on_trash": "workshop_dealership.procurement_hooks.unlink_invoice_from_job_card",
+    }
+}
 
 # Scheduled Tasks
 # ---------------
@@ -204,9 +281,14 @@ app_license = "mit"
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "workshop_dealership.event.get_events"
-# }
+override_whitelisted_methods = {
+    "frappe.desk.doctype.kanban_board.kanban_board.update_order": "workshop_dealership.procurement_hooks.guarded_kanban_bulk_order",
+    "frappe.desk.doctype.kanban_board.kanban_board.update_order_for_single_card": "workshop_dealership.procurement_hooks.guarded_kanban_move",
+    "frappe.client.set_value": "workshop_dealership.procurement_hooks.guarded_set_value",
+}
+
+
+
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
@@ -279,3 +361,15 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+app_include_js = [
+    "/assets/workshop_dealership/js/workshop_print_whatsapp.js",
+    "/assets/workshop_dealership/js/inspection_m_quote.js",
+    "/assets/workshop_dealership/js/workshop_settings_digest.js"
+]
+
+scheduler_events = {
+    "daily_long": [
+        "workshop_dealership.digest.send_scheduled_workshop_digest"
+    ]
+}

@@ -1,0 +1,25 @@
+{
+ "content": null,
+ "creation": "2026-12-12 20:49:13.495911",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-12 20:49:13.495911",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "workshop-board",
+ "owner": "Administrator",
+ "page_name": "workshop-board",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "shared_page": 0,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Workshop Control Board",
+ "type": ""
+}

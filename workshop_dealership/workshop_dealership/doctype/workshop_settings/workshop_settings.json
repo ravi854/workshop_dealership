@@ -1,0 +1,352 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "creation": "2026-12-13 14:44:28.909014",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "buyout_section",
+  "auto_cancel_buyout_pi",
+  "buyout_document_type",
+  "whatsapp_section",
+  "enable_meta_whatsapp",
+  "meta_phone_number_id",
+  "meta_access_token",
+  "meta_api_version",
+  "tpl_waiting_parts",
+  "tpl_vehicle_ready",
+  "jc_headers_section",
+  "show_jc_profit_banner",
+  "show_jc_timer_bar",
+  "show_jc_vehicle_card",
+  "require_approval_or_deposit_before_parts",
+  "wip_accounting_section",
+  "enable_financial_wip",
+  "workshop_wip_account",
+  "workshop_cogs_account",
+  "pastel_section",
+  "pastel_sales_contra",
+  "pastel_purchases_contra",
+  "pastel_vat_tax_code",
+  "pastel_walkin_customer_code",
+  "digest_section",
+  "enable_daily_mgmt_digest",
+  "digest_recipient_emails",
+  "digest_col_break",
+  "digest_whatsapp_numbers",
+  "digest_whatsapp_webhook_url",
+  "buyer_notify_section",
+  "notify_buyer_on_mr",
+  "buyer_notification_emails",
+  "buyer_col_break",
+  "buyer_whatsapp_numbers",
+  "company_overrides_section",
+  "naming_series_mode",
+  "company_overrides",
+  "cust_alerts_section",
+  "enable_customer_status_alerts",
+  "alert_cust_on_checkin",
+  "alert_cust_on_quote_ready",
+  "cust_alerts_col",
+  "alert_cust_on_parts_arrived",
+  "alert_cust_on_vehicle_ready"
+ ],
+ "fields": [
+  {
+   "fieldname": "buyout_section",
+   "fieldtype": "Section Break",
+   "label": "Buyout & Procurement Rules"
+  },
+  {
+   "default": "0",
+   "description": "If enabled, deleting a posted buyout row from an open Job Card and saving will automatically cancel the linked Purchase Invoice.",
+   "fieldname": "auto_cancel_buyout_pi",
+   "fieldtype": "Check",
+   "label": "Auto-Cancel Buyout Purchase Invoice / PO When Row is Removed"
+  },
+  {
+   "default": "Purchase Order",
+   "description": "Every buyout always creates a Purchase Order first. Choose whether to also auto-create a Purchase Invoice against that PO when Supplier Inv # is entered.",
+   "fieldname": "buyout_document_type",
+   "fieldtype": "Select",
+   "label": "Buyout Procurement Flow (PO Always Created)",
+   "options": "Purchase Order\nPurchase Order + Linked Purchase Invoice"
+  },
+  {
+   "fieldname": "whatsapp_section",
+   "fieldtype": "Section Break",
+   "label": "WhatsApp Integration (Meta Cloud API)"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_meta_whatsapp",
+   "fieldtype": "Check",
+   "label": "Enable Automated Meta Cloud API Alerts"
+  },
+  {
+   "depends_on": "eval:doc.enable_meta_whatsapp",
+   "fieldname": "meta_phone_number_id",
+   "fieldtype": "Data",
+   "label": "Meta Phone Number ID"
+  },
+  {
+   "depends_on": "eval:doc.enable_meta_whatsapp",
+   "fieldname": "meta_access_token",
+   "fieldtype": "Password",
+   "label": "Meta Permanent Access Token"
+  },
+  {
+   "default": "v21.0",
+   "depends_on": "eval:doc.enable_meta_whatsapp",
+   "fieldname": "meta_api_version",
+   "fieldtype": "Data",
+   "label": "Graph API Version"
+  },
+  {
+   "default": "workshop_waiting_parts",
+   "depends_on": "eval:doc.enable_meta_whatsapp",
+   "fieldname": "tpl_waiting_parts",
+   "fieldtype": "Data",
+   "label": "Template: Waiting Parts"
+  },
+  {
+   "default": "workshop_vehicle_ready",
+   "depends_on": "eval:doc.enable_meta_whatsapp",
+   "fieldname": "tpl_vehicle_ready",
+   "fieldtype": "Data",
+   "label": "Template: Vehicle Ready"
+  },
+  {
+   "fieldname": "jc_headers_section",
+   "fieldtype": "Section Break",
+   "label": "Job Card Header Strips Visibility"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_jc_profit_banner",
+   "fieldtype": "Check",
+   "label": "Show Manager Profitability & Margin Strip"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_jc_timer_bar",
+   "fieldtype": "Check",
+   "label": "Show Technician Live Time-Clock Strip"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_jc_vehicle_card",
+   "fieldtype": "Check",
+   "label": "Show Vehicle Identity & Service History Strip"
+  },
+  {
+   "default": "1",
+   "description": "Blocks Material Request creation, timer start, and advancing past Waiting Quote Approval until either Advance Paid or Internal Approval is recorded.",
+   "fieldname": "require_approval_or_deposit_before_parts",
+   "fieldtype": "Check",
+   "label": "Require Advance Payment or Internal Approval Before Ordering Parts / Starting Work"
+  },
+  {
+   "fieldname": "wip_accounting_section",
+   "fieldtype": "Section Break",
+   "label": "Financial WIP Accounting (Balance Sheet Matching)"
+  },
+  {
+   "default": "0",
+   "description": "Posts issued parts cost to Workshop WIP Asset account and clears to COGS automatically when Sales Invoice is submitted.",
+   "fieldname": "enable_financial_wip",
+   "fieldtype": "Check",
+   "label": "Enable Balance Sheet Workshop WIP Accounting"
+  },
+  {
+   "depends_on": "eval:doc.enable_financial_wip",
+   "fieldname": "workshop_wip_account",
+   "fieldtype": "Link",
+   "label": "Workshop WIP Asset Account",
+   "options": "Account"
+  },
+  {
+   "depends_on": "eval:doc.enable_financial_wip",
+   "fieldname": "workshop_cogs_account",
+   "fieldtype": "Link",
+   "label": "Workshop Cost of Goods Sold (COGS) Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "pastel_section",
+   "fieldtype": "Section Break",
+   "label": "Sage Pastel Partner Export Defaults"
+  },
+  {
+   "default": "1000000",
+   "fieldname": "pastel_sales_contra",
+   "fieldtype": "Data",
+   "label": "Pastel Customer Sales Contra GL Code"
+  },
+  {
+   "default": "2000000",
+   "fieldname": "pastel_purchases_contra",
+   "fieldtype": "Data",
+   "label": "Pastel Supplier Purchases Contra GL Code"
+  },
+  {
+   "default": "01",
+   "fieldname": "pastel_vat_tax_code",
+   "fieldtype": "Data",
+   "label": "Pastel Standard 15% VAT Tax Type Code"
+  },
+  {
+   "description": "Optional: e.g. CASH001. If set, customers without a Pastel Account Code export under this generic cash account instead of requiring a new Pastel master record.",
+   "fieldname": "pastel_walkin_customer_code",
+   "fieldtype": "Data",
+   "label": "Pastel Default Walk-In Customer Code (Optional)"
+  },
+  {
+   "fieldname": "digest_section",
+   "fieldtype": "Section Break",
+   "label": "Automated Daily & Month-End Management Digest"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_daily_mgmt_digest",
+   "fieldtype": "Check",
+   "label": "Enable Automated Daily & Month-End Digest"
+  },
+  {
+   "description": "e.g. manager@a1its.net, accounts@a1its.net",
+   "fieldname": "digest_recipient_emails",
+   "fieldtype": "Small Text",
+   "label": "Management Email Recipients (comma-separated)"
+  },
+  {
+   "fieldname": "digest_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "e.g. 27821234567, 27839876543",
+   "fieldname": "digest_whatsapp_numbers",
+   "fieldtype": "Small Text",
+   "label": "Management WhatsApp Numbers (27 format, comma-separated)"
+  },
+  {
+   "description": "Optional: If configured, sends WhatsApp automatically in background; otherwise opens pre-filled WhatsApp message on manual send.",
+   "fieldname": "digest_whatsapp_webhook_url",
+   "fieldtype": "Data",
+   "label": "Optional WhatsApp API Webhook URL (POST JSON)"
+  },
+  {
+   "fieldname": "buyer_notify_section",
+   "fieldtype": "Section Break",
+   "label": "Buyer / Procurement Alerts (New Material Requests)"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_buyer_on_mr",
+   "fieldtype": "Check",
+   "label": "Notify Buyer Automatically on New Workshop Material Request"
+  },
+  {
+   "description": "e.g. buyer@a1its.net, parts@a1its.net (also sends Desk Bell Notification to users with Purchase User / Purchase Manager role).",
+   "fieldname": "buyer_notification_emails",
+   "fieldtype": "Small Text",
+   "label": "Buyer Email Recipients (comma-separated)"
+  },
+  {
+   "fieldname": "buyer_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "e.g. 27821234567 \u2014 uses your WhatsApp API Webhook URL if configured.",
+   "fieldname": "buyer_whatsapp_numbers",
+   "fieldtype": "Small Text",
+   "label": "Buyer WhatsApp Numbers (27 format, comma-separated)"
+  },
+  {
+   "fieldname": "company_overrides_section",
+   "fieldtype": "Section Break",
+   "label": "Per-Company Warehouse & GL Account Overrides"
+  },
+  {
+   "description": "Optional per-company overrides for Parts Warehouse, Financial WIP Asset/COGS ledgers, and Sage Pastel Contra codes.",
+   "fieldname": "company_overrides",
+   "fieldtype": "Table",
+   "label": "Company Workshop Configurations",
+   "options": "Workshop Company Config"
+  },
+  {
+   "default": "Auto Company Abbreviation ({company_abbr})",
+   "description": "Shared Global: single sequence across all companies. Auto Company Abbr: e.g. JC-A1W-26-00001. Custom Override: uses Job Card & Invoice Series defined per company below.",
+   "fieldname": "naming_series_mode",
+   "fieldtype": "Select",
+   "label": "Multi-Company Document Naming Series Mode",
+   "options": "Shared Global Series\nAuto Company Abbreviation ({company_abbr})\nCustom Series per Company Override"
+  },
+  {
+   "fieldname": "cust_alerts_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Automated Status Alerts (Email & WhatsApp)"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_customer_status_alerts",
+   "fieldtype": "Check",
+   "label": "Enable Automated Customer Status Alerts"
+  },
+  {
+   "default": "1",
+   "fieldname": "alert_cust_on_checkin",
+   "fieldtype": "Check",
+   "label": "Notify Customer on Vehicle Check-In"
+  },
+  {
+   "default": "1",
+   "fieldname": "alert_cust_on_quote_ready",
+   "fieldtype": "Check",
+   "label": "Notify Customer When Quotation Is Submitted"
+  },
+  {
+   "fieldname": "cust_alerts_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "alert_cust_on_parts_arrived",
+   "fieldtype": "Check",
+   "label": "Notify Customer When Parts Arrive & Repair Starts"
+  },
+  {
+   "default": "1",
+   "fieldname": "alert_cust_on_vehicle_ready",
+   "fieldtype": "Check",
+   "label": "Notify Customer When Vehicle Is Ready for Collection"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-18 16:10:16.765588",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "Workshop Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
