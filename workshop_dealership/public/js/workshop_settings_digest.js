@@ -136,3 +136,77 @@ frappe.ui.form.on("Vehicle Unit", {
         }
     }
 });
+
+frappe.ui.form.on("Workshop Job Card", {
+    refresh(frm) {
+        if (frm.doc.vehicle) {
+            frm.add_custom_button(__("Component Warranties"), () => {
+                frappe.call({
+                    method: "workshop_dealership.component_warranty.get_vehicle_component_warranties",
+                    args: { vehicle: frm.doc.vehicle },
+                    callback(r) {
+                        const rows = r.message || [];
+                        if (!rows.length) {
+                            frappe.msgprint(__("No Tyre, Battery, or Component serial warranties recorded for {0} yet.", [frm.doc.vehicle]));
+                            return;
+                        }
+                        const trs = rows.map((w) => {
+                            const badge = w.warranty_status === "Active"
+                                ? `<span style="color:#16a34a;font-weight:700;">Active</span>`
+                                : `<span style="color:#dc2626;font-weight:700;">${w.warranty_status}</span>`;
+                            return `<tr>
+                                <td style="padding:6px;border:1px solid #cbd5e1;">${w.component_type}</td>
+                                <td style="padding:6px;border:1px solid #cbd5e1;"><b>${frappe.utils.escape_html(w.brand_model)}</b></td>
+                                <td style="padding:6px;border:1px solid #cbd5e1;"><code>${frappe.utils.escape_html(w.serial_or_dot_no)}</code></td>
+                                <td style="padding:6px;border:1px solid #cbd5e1;">${w.fitted_date}</td>
+                                <td style="padding:6px;border:1px solid #cbd5e1;">${w.warranty_expiry_date || "N/A"}</td>
+                                <td style="padding:6px;border:1px solid #cbd5e1;">${badge}</td>
+                            </tr>`;
+                        }).join("");
+
+                        frappe.msgprint({
+                            title: __("Fitted Tyre, Battery & Component Warranties — {0}", [frm.doc.vehicle]),
+                            wide: true,
+                            message: `<table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+                                <thead><tr style="background:#f1f5f9;">
+                                    <th style="padding:6px;border:1px solid #cbd5e1;">Component</th>
+                                    <th style="padding:6px;border:1px solid #cbd5e1;">Brand / Model</th>
+                                    <th style="padding:6px;border:1px solid #cbd5e1;">Serial / DOT</th>
+                                    <th style="padding:6px;border:1px solid #cbd5e1;">Fitted</th>
+                                    <th style="padding:6px;border:1px solid #cbd5e1;">Expires</th>
+                                    <th style="padding:6px;border:1px solid #cbd5e1;">Status</th>
+                                </tr></thead>
+                                <tbody>${trs}</tbody>
+                            </table>`
+                        });
+                    }
+                });
+            }, __("Actions"));
+        }
+    }
+});
+
+frappe.ui.form.on("Workshop Job Card", {
+    setup(frm) {
+        frm.set_query("serial_or_dot_no", "parts", (doc, cdt, cdn) => {
+            const row = locals[cdt][cdn];
+            const filters = { item_code: row.item_code || "", status: "Active" };
+            if (row.warehouse) filters.warehouse = row.warehouse;
+            return { filters };
+        });
+    }
+});
+
+frappe.ui.form.on("Job Card Part", {
+    item_code(frm, cdt, cdn) {
+        const row = locals[cdt][cdn];
+        if (!row.item_code) return;
+        frappe.db.get_value("Item", row.item_code, ["has_serial_no", "warranty_period"]).then((r) => {
+            const d = (r && r.message) || {};
+            frappe.model.set_value(cdt, cdn, "has_serial_no", cint(d.has_serial_no));
+            if (cint(d.warranty_period) > 0 && !cint(row.warranty_months)) {
+                frappe.model.set_value(cdt, cdn, "warranty_months", Math.max(1, Math.round(cint(d.warranty_period) / 30)));
+            }
+        });
+    }
+});

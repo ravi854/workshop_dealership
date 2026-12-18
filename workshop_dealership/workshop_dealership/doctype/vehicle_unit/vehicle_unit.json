@@ -28,7 +28,9 @@
   "col_svc_int",
   "next_service_due_date",
   "next_service_due_km",
-  "last_reminder_sent_on"
+  "last_reminder_sent_on",
+  "component_warranty_section",
+  "component_warranties"
  ],
  "fields": [
   {
@@ -156,13 +158,24 @@
    "fieldtype": "Date",
    "label": "Last Service Reminder Sent On",
    "read_only": 1
+  },
+  {
+   "fieldname": "component_warranty_section",
+   "fieldtype": "Section Break",
+   "label": "Tyre, Battery & Component Serial Warranties"
+  },
+  {
+   "fieldname": "component_warranties",
+   "fieldtype": "Table",
+   "label": "Fitted Components & Serial Warranties",
+   "options": "Vehicle Component Warranty"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-18 17:59:44.747348",
+ "modified": "2026-12-18 18:49:26.208501",
  "modified_by": "Administrator",
  "module": "Workshop Dealership",
  "name": "Vehicle Unit",

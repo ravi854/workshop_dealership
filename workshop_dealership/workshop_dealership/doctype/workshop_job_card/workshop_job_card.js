@@ -382,10 +382,14 @@ frappe.ui.form.on("Job Card Part", {
         let grid_row = frm.fields_dict.parts.grid.grid_rows_by_docname[cdn];
         if (!grid_row || !grid_row.grid_form) return;
 
-        let $target = grid_row.grid_form.fields_dict.is_returned.$wrapper;
-        $target.find(".btn-return-part, .btn-transfer-part").remove();
+        if (grid_row.grid_form.fields_dict.serial_or_dot_no) {
+            grid_row.grid_form.set_field_property("serial_or_dot_no", "read_only", cint(row.is_issued) === 1 ? 1 : 0);
+        }
 
-        if (row.is_issued && !row.is_returned && frm.doc.docstatus === 0) {
+        let $target = (grid_row.grid_form.fields_dict.is_returned && grid_row.grid_form.fields_dict.is_returned.$wrapper) || $(grid_row.grid_form.wrapper).find(".form-area");
+        $(grid_row.grid_form.wrapper).find(".btn-return-part, .btn-transfer-part").remove();
+
+        if (cint(row.is_issued) === 1 && !cint(row.is_returned) && frm.doc.docstatus === 0) {
             $(`<button type="button" class="btn btn-xs btn-danger btn-return-part" style="margin-top:10px;margin-right:6px;">Return Part to Store</button>`)
                 .appendTo($target)
                 .on("click", () => {
@@ -778,26 +782,47 @@ function open_digital_pick_list(frm) {
             let d = new frappe.ui.Dialog({
                 title: __("Digital Pick List — {0} ({1})", [frm.doc.name, frm.doc.vehicle]),
                 size: "large",
-                fields: [
-                    {
-                        fieldtype: "HTML",
-                        fieldname: "pick_ui"
-                    }
-                ],
+                fields: [{ fieldtype: "HTML", fieldname: "pick_ui" }],
                 primary_action_label: __("Issue Picked Parts"),
                 primary_action() {
                     let selected_rows = [];
+                    let serial_map = {};
+                    let missing_serial_item = null;
+
                     d.$wrapper.find(".pick-chk:checked").each(function () {
-                        let rows = $(this).data("rows") || [];
+                        let idx = cint($(this).data("idx"));
+                        let it = items[idx];
+                        let rows = it.row_names || [];
                         selected_rows.push(...rows);
+
+                        if (cint(it.has_serial_no) === 1) {
+                            let chosen_serials = [];
+                            d.$wrapper.find(`.dpl-serial-select[data-idx="${idx}"]`).each(function () {
+                                let v = ($(this).val() || "").trim();
+                                if (v) chosen_serials.push(v);
+                            });
+                            if (!chosen_serials.length) {
+                                missing_serial_item = it.item_code;
+                            } else {
+                                rows.forEach((rname, r_i) => {
+                                    serial_map[rname] = chosen_serials[r_i] || chosen_serials.join(",");
+                                });
+                            }
+                        }
                     });
+
                     if (!selected_rows.length) {
                         frappe.msgprint(__("Please scan or tick at least one part to issue."));
                         return;
                     }
+                    if (missing_serial_item) {
+                        frappe.msgprint(__("Please select an available <b>Serial No</b> for serialized item <b>{0}</b>.", [missing_serial_item]));
+                        return;
+                    }
+
                     frappe.call({
                         method: "workshop_dealership.workshop_dealership.doctype.workshop_job_card.workshop_job_card.issue_picked_items",
-                        args: { job_card_name: frm.doc.name, selected_row_names: selected_rows },
+                        args: { job_card_name: frm.doc.name, selected_row_names: selected_rows, serial_map: serial_map },
                         callback(res) {
                             if (res.message) {
                                 d.hide();
@@ -815,6 +840,23 @@ function open_digital_pick_list(frm) {
                 let stock_badge = in_stock
                     ? `<span class="badge" style="background:#dcfce7;color:#166534;">In Stock: ${it.available_qty}</span>`
                     : `<span class="badge" style="background:#fee2e2;color:#991b1b;">Short: ${it.available_qty} avail</span>`;
+
+                let serial_html = "";
+                if (cint(it.has_serial_no) === 1) {
+                    let avail_s = it.available_serials || [];
+                    let pre_s = it.preselected_serials || [];
+                    let opts = [`<option value="">-- Select Available Serial No --</option>`].concat(
+                        avail_s.map((sn) => `<option value="${frappe.utils.escape_html(sn)}" ${pre_s.includes(sn) ? "selected" : ""}>${frappe.utils.escape_html(sn)}</option>`)
+                    ).join("");
+                    serial_html = `
+                        <div style="margin-top:6px;">
+                            <select class="form-control input-xs dpl-serial-select" data-idx="${idx}" style="font-weight:700;border-left:3px solid #2563eb;max-width:260px;">
+                                ${opts}
+                            </select>
+                        </div>
+                    `;
+                }
+
                 return `
                     <tr class="pick-row" data-idx="${idx}" style="cursor:pointer;${in_stock ? "" : "opacity:0.65;"}">
                         <td class="text-center" style="vertical-align:middle;">
@@ -823,6 +865,7 @@ function open_digital_pick_list(frm) {
                         <td style="vertical-align:middle;">
                             <div style="font-weight:700;font-size:13px;">${frappe.utils.escape_html(it.item_code)}</div>
                             <div style="font-size:12px;color:var(--text-muted);">${frappe.utils.escape_html(it.item_name || "")}</div>
+                            ${serial_html}
                         </td>
                         <td style="vertical-align:middle;">
                             <span style="font-weight:800;color:#1d4ed8;font-size:13px;">${frappe.utils.escape_html(it.bin_location)}</span>
@@ -837,8 +880,8 @@ function open_digital_pick_list(frm) {
             let html = `
                 <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                     <input type="text" class="form-control input-sm dpl-scan"
-                           placeholder="Scan Part Barcode or Item Code to Tick Off..."
-                           style="max-width:340px;font-weight:600;border-left:3px solid #16a34a;">
+                           placeholder="Scan Part Barcode, Item Code, or Serial No..."
+                           style="max-width:360px;font-weight:600;border-left:3px solid #16a34a;">
                     <div class="dpl-progress" style="font-weight:700;font-size:13px;color:#166534;">
                         0 / ${items.length} Picked
                     </div>
@@ -847,9 +890,9 @@ function open_digital_pick_list(frm) {
                     <thead>
                         <tr>
                             <th class="text-center" style="width:7%;">Pick</th>
-                            <th style="width:38%;">Part Code &amp; Description</th>
-                            <th style="width:25%;">Bin / Shelf Location</th>
-                            <th class="text-center" style="width:18%;">Shelf Stock</th>
+                            <th style="width:42%;">Part Code, Description &amp; Serial No</th>
+                            <th style="width:23%;">Bin / Shelf Location</th>
+                            <th class="text-center" style="width:16%;">Shelf Stock</th>
                             <th class="text-right" style="width:12%;">Pick Qty</th>
                         </tr>
                     </thead>
@@ -859,10 +902,8 @@ function open_digital_pick_list(frm) {
 
             d.fields_dict.pick_ui.$wrapper.html(html);
 
-            // Attach row_names data to each checkbox & bind row click
             items.forEach((it, idx) => {
-                let $chk = d.$wrapper.find(`.pick-chk[data-idx="${idx}"]`);
-                $chk.data("rows", it.row_names);
+                d.$wrapper.find(`.pick-chk[data-idx="${idx}"]`).data("rows", it.row_names);
             });
 
             const update_count = () => {
@@ -876,31 +917,46 @@ function open_digital_pick_list(frm) {
             };
 
             d.$wrapper.on("change", ".pick-chk", update_count);
+            d.$wrapper.on("change", ".dpl-serial-select", function () {
+                let idx = $(this).data("idx");
+                if ($(this).val()) {
+                    let $chk = d.$wrapper.find(`.pick-chk[data-idx="${idx}"]`);
+                    if (!$chk.prop("disabled")) $chk.prop("checked", true).trigger("change");
+                }
+            });
             d.$wrapper.on("click", ".pick-row", function (e) {
-                if ($(e.target).is("input")) return;
+                if ($(e.target).is("input, select, option")) return;
                 let $chk = $(this).find(".pick-chk");
                 if (!$chk.prop("disabled")) {
                     $chk.prop("checked", !$chk.prop("checked")).trigger("change");
                 }
             });
 
-            // Barcode scanner inside Digital Pick List modal
             d.$wrapper.find(".dpl-scan").on("keydown", function (e) {
                 if (e.key === "Enter") {
                     e.preventDefault();
-                    let code = $(this).val().trim().toLowerCase();
+                    let raw = $(this).val().trim();
+                    let code = raw.toLowerCase();
                     $(this).val("");
                     if (!code) return;
 
-                    let match_idx = items.findIndex((it) =>
+                    let serial_match_idx = items.findIndex((it) =>
+                        (it.available_serials || []).some((sn) => (sn || "").trim().toLowerCase() === code)
+                    );
+                    let match_idx = serial_match_idx !== -1 ? serial_match_idx : items.findIndex((it) =>
                         (it.item_code || "").trim().toLowerCase() === code ||
                         (it.barcodes || []).some((b) => (b || "").trim().toLowerCase() === code)
                     );
 
                     if (match_idx === -1) {
                         frappe.utils.play_sound("error");
-                        frappe.show_alert({ message: __("Part {0} is not on this pick list", [code]), indicator: "red" }, 4);
+                        frappe.show_alert({ message: __("Part or Serial {0} is not on this pick list", [raw]), indicator: "red" }, 4);
                         return;
+                    }
+
+                    if (serial_match_idx !== -1) {
+                        let matched_sn = (items[match_idx].available_serials || []).find((sn) => sn.trim().toLowerCase() === code);
+                        d.$wrapper.find(`.dpl-serial-select[data-idx="${match_idx}"]`).val(matched_sn);
                     }
 
                     let $chk = d.$wrapper.find(`.pick-chk[data-idx="${match_idx}"]`);
@@ -909,10 +965,8 @@ function open_digital_pick_list(frm) {
                         frappe.show_alert({ message: __("{0} has insufficient stock in warehouse", [items[match_idx].item_code]), indicator: "orange" }, 4);
                         return;
                     }
-
                     $chk.prop("checked", true).trigger("change");
                     frappe.utils.play_sound("submit");
-                    frappe.show_alert({ message: __("Picked: {0} ({1})", [items[match_idx].item_name, items[match_idx].bin_location]), indicator: "green" }, 3);
                 }
             });
 

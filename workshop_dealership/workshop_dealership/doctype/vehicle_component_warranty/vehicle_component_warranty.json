@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-18 18:49:25.546653",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "component_type",
+  "brand_model",
+  "serial_or_dot_no",
+  "fitted_date",
+  "fitted_odometer",
+  "warranty_months",
+  "warranty_km",
+  "warranty_expiry_date",
+  "warranty_expiry_km",
+  "warranty_status",
+  "job_card_ref"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "default": "Battery",
+   "fieldname": "component_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Component / Position",
+   "options": "Battery\nTyre (Front Left)\nTyre (Front Right)\nTyre (Rear Left)\nTyre (Rear Right)\nTyre (Spare / Other)\nAlternator / Starter\nTurbocharger\nClutch / Gearbox\nSuspension / Brakes\nOther Component"
+  },
+  {
+   "columns": 2,
+   "fieldname": "brand_model",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Brand / Part Description",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "serial_or_dot_no",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Serial No",
+   "options": "Serial No",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "default": "Today",
+   "fieldname": "fitted_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Fitted Date"
+  },
+  {
+   "fieldname": "fitted_odometer",
+   "fieldtype": "Int",
+   "label": "Fitted Odometer (km)"
+  },
+  {
+   "default": "12",
+   "fieldname": "warranty_months",
+   "fieldtype": "Int",
+   "label": "Warranty (Months)"
+  },
+  {
+   "default": "0",
+   "fieldname": "warranty_km",
+   "fieldtype": "Int",
+   "label": "Warranty (km)"
+  },
+  {
+   "columns": 1,
+   "fieldname": "warranty_expiry_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expiry Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "warranty_expiry_km",
+   "fieldtype": "Int",
+   "label": "Expiry Odometer (km)",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "default": "Active",
+   "fieldname": "warranty_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Active\nExpired\nClaimed / Replaced",
+   "read_only": 1
+  },
+  {
+   "fieldname": "job_card_ref",
+   "fieldtype": "Link",
+   "label": "Fitted on Job Card",
+   "options": "Workshop Job Card",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-18 18:57:27.202211",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "Vehicle Component Warranty",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

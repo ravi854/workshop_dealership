@@ -1,9 +1,19 @@
 import frappe
 from frappe.model.document import Document
-from frappe.utils import flt, today
+from frappe.utils import flt, today, cint
 
 class WorkshopJobCard(Document):
     def validate(self):
+        for p in getattr(self, "parts", []) or []:
+            if not p.item_code:
+                continue
+            item_meta = frappe.db.get_value("Item", p.item_code, ["has_serial_no", "warranty_period"], as_dict=True) or {}
+            p.has_serial_no = cint(item_meta.get("has_serial_no"))
+            if not cint(getattr(p, "warranty_months", 0)) and cint(item_meta.get("warranty_period")) > 0:
+                p.warranty_months = max(1, round(cint(item_meta.get("warranty_period")) / 30))
+            if p.has_serial_no and not getattr(p, "is_returned", 0) and not (getattr(p, "serial_or_dot_no", None) or "").strip():
+                frappe.throw(f"Row #{p.idx}: Item <b>{p.item_code}</b> is a Serialized Item in Item Master. Please select a <b>Serial No</b>.")
+
         for t in list(getattr(self, "time_logs", []) or []):
             if not t.technician_user and not t.start_time and not t.end_time:
                 self.time_logs.remove(t)
@@ -526,11 +536,19 @@ class WorkshopJobCard(Document):
         se.stock_entry_type = "Material Receipt"
         se.posting_date = today()
         se.remarks = f"Returned from Job Card {self.name}"
-        se.append("items", {"item_code": row.item_code, "t_warehouse": row.warehouse, "qty": flt(row.qty), "basic_rate": flt(row.cost_rate)})
+        ret_item = {"item_code": row.item_code, "t_warehouse": row.warehouse, "qty": flt(row.qty), "basic_rate": flt(row.cost_rate)}
+        if getattr(row, "serial_or_dot_no", None):
+            ret_item["serial_no"] = row.serial_or_dot_no.strip()
+            ret_item["use_serial_batch_fields"] = 1
+        se.append("items", ret_item)
         se.insert()
         se.submit()
         row.is_returned = 1
         row.stock_entry_ref = f"{row.stock_entry_ref} -> RET: {se.name}"
+        if getattr(row, "serial_or_dot_no", None) and self.vehicle and frappe.db.exists("Vehicle Unit", self.vehicle):
+            frappe.db.delete("Vehicle Component Warranty", {"parent": self.vehicle, "serial_or_dot_no": row.serial_or_dot_no.strip(), "job_card_ref": self.name})
+        self.flags.skip_mr_sync = True
+        self.flags.skip_status_lock = True
         self.save()
         return se.name
 
@@ -554,7 +572,13 @@ class WorkshopJobCard(Document):
             row.qty = flt(row.qty) - qty_move
             self.append("parts", {"item_code": row.item_code, "item_name": row.item_name, "warehouse": row.warehouse, "qty": qty_move, "cost_rate": row.cost_rate, "sell_rate": row.sell_rate, "payer": row.payer, "is_issued": 1, "is_returned": 1, "stock_entry_ref": f"{row.stock_entry_ref} -> PARTIAL XFER TO {target_job_card}"})
         target_payer = "Internal Recon" if target_jc.job_type == "Dealership Vehicle Recon" else "Customer"
-        target_jc.append("parts", {"item_code": row.item_code, "item_name": row.item_name, "warehouse": row.warehouse, "qty": qty_move, "cost_rate": row.cost_rate, "sell_rate": row.sell_rate, "payer": target_payer, "is_issued": 1, "is_returned": 0, "stock_entry_ref": f"XFER FROM {self.name}"})
+        target_jc.append("parts", {"item_code": row.item_code, "item_name": row.item_name, "warehouse": row.warehouse, "qty": qty_move, "cost_rate": row.cost_rate, "sell_rate": row.sell_rate, "payer": target_payer, "serial_or_dot_no": getattr(row, "serial_or_dot_no", None), "warranty_months": getattr(row, "warranty_months", 0), "is_issued": 1, "is_returned": 0, "stock_entry_ref": f"XFER FROM {self.name}"})
+        if getattr(row, "serial_or_dot_no", None) and self.vehicle and frappe.db.exists("Vehicle Unit", self.vehicle):
+            frappe.db.delete("Vehicle Component Warranty", {"parent": self.vehicle, "serial_or_dot_no": row.serial_or_dot_no.strip(), "job_card_ref": self.name})
+        self.flags.skip_mr_sync = True
+        self.flags.skip_status_lock = True
+        target_jc.flags.skip_mr_sync = True
+        target_jc.flags.skip_status_lock = True
         self.save()
         target_jc.save()
         return target_jc.name
@@ -971,6 +995,27 @@ def get_part_defaults(item_code, company=None):
 
 @frappe.whitelist()
 def scan_part_barcode(barcode_value, company=None):
+    clean_code = (barcode_value or "").strip()
+    if clean_code and frappe.db.exists("Serial No", clean_code):
+        sn = frappe.db.get_value("Serial No", clean_code, ["name", "item_code", "warehouse", "status"], as_dict=True)
+        if sn and sn.item_code:
+            item_doc = frappe.get_doc("Item", sn.item_code)
+            wh = sn.warehouse or frappe.db.get_single_value("Workshop Settings", "default_parts_warehouse") or "Stores - A"
+            avail = flt(frappe.db.get_value("Bin", {"item_code": sn.item_code, "warehouse": wh}, "actual_qty"))
+            std_rate = flt(frappe.db.get_value("Item Price", {"item_code": sn.item_code, "selling": 1}, "price_list_rate")) or flt(item_doc.standard_rate)
+            return {
+                "item_code": item_doc.name,
+                "item_name": item_doc.item_name,
+                "serial_no": sn.name,
+                "has_serial_no": 1,
+                "warranty_months": max(1, round(cint(item_doc.warranty_period) / 30)) if cint(item_doc.warranty_period) > 0 else 12,
+                "bin_location": getattr(item_doc, "custom_bin_location", "") or "",
+                "default_warehouse": wh,
+                "valuation_rate": flt(item_doc.valuation_rate),
+                "standard_rate": std_rate,
+                "is_stock_item": cint(item_doc.is_stock_item),
+                "available_qty": avail,
+            }
     """Resolves a scanned barcode (via Item Barcode table or direct Item Code) and returns part defaults."""
     code = (barcode_value or "").strip()
     if not code:
@@ -1128,7 +1173,7 @@ def can_view_job_margin():
 
 @frappe.whitelist()
 def get_digital_pick_list(job_card_name):
-    """Returns grouped unissued parts with Bin locations, barcodes, and live warehouse stock for digital picking."""
+    """Returns grouped unissued parts with Bin locations, barcodes, live stock, and available Serial Nos for serialized items."""
     jc = frappe.get_doc("Workshop Job Card", job_card_name)
     grouped = {}
     order = []
@@ -1139,9 +1184,19 @@ def get_digital_pick_list(job_card_name):
         wh = p.warehouse or "Stores - A"
         key = (p.item_code, wh)
         if key not in grouped:
-            bin_loc = p.bin_location or frappe.db.get_value("Item", p.item_code, "custom_bin_location") or "Unassigned"
+            item_meta = frappe.db.get_value("Item", p.item_code, ["custom_bin_location", "has_serial_no"], as_dict=True) or {}
+            bin_loc = p.bin_location or item_meta.get("custom_bin_location") or "Unassigned"
+            has_serial = cint(item_meta.get("has_serial_no"))
             avail = flt(frappe.db.get_value("Bin", {"item_code": p.item_code, "warehouse": wh}, "actual_qty"))
             barcodes = frappe.db.get_all("Item Barcode", filters={"parent": p.item_code}, pluck="barcode")
+            avail_serials = []
+            if has_serial:
+                avail_serials = frappe.get_all(
+                    "Serial No",
+                    filters={"item_code": p.item_code, "warehouse": wh, "status": "Active"},
+                    pluck="name",
+                    order_by="name asc"
+                )
             grouped[key] = {
                 "item_code": p.item_code,
                 "item_name": p.item_name,
@@ -1149,20 +1204,28 @@ def get_digital_pick_list(job_card_name):
                 "bin_location": bin_loc,
                 "qty_needed": 0.0,
                 "available_qty": avail,
+                "has_serial_no": has_serial,
+                "available_serials": avail_serials,
+                "preselected_serials": [],
                 "barcodes": barcodes,
                 "row_names": []
             }
             order.append(key)
         grouped[key]["qty_needed"] += flt(p.qty)
         grouped[key]["row_names"].append(p.name)
+        if getattr(p, "serial_or_dot_no", None):
+            grouped[key]["preselected_serials"].append(p.serial_or_dot_no.strip())
 
     return [grouped[k] for k in order]
 
 @frappe.whitelist()
-def issue_picked_items(job_card_name, selected_row_names):
-    """Issues only the specific part rows ticked/scanned in the Digital Pick List."""
+def issue_picked_items(job_card_name, selected_row_names, serial_map=None):
+    """Issues picked part rows and assigns chosen Serial Nos for serialized items."""
     if isinstance(selected_row_names, str):
         selected_row_names = frappe.parse_json(selected_row_names)
+    if isinstance(serial_map, str):
+        serial_map = frappe.parse_json(serial_map)
+    serial_map = serial_map or {}
 
     jc = frappe.get_doc("Workshop Job Card", job_card_name)
     if jc.docstatus != 0:
@@ -1173,20 +1236,38 @@ def issue_picked_items(job_card_name, selected_row_names):
     if not to_issue:
         frappe.throw("No valid unissued rows selected to issue.")
 
+    # Assign selected serials onto each Job Card Part row before creating Stock Entry
+    for p in to_issue:
+        has_serial = cint(frappe.db.get_value("Item", p.item_code, "has_serial_no"))
+        if has_serial:
+            chosen = (serial_map.get(p.name) or getattr(p, "serial_or_dot_no", None) or "").strip()
+            if not chosen:
+                frappe.throw(f"Please select a <b>Serial No</b> for serialized item <b>{p.item_code} ({p.item_name})</b> before issuing.")
+            p.serial_or_dot_no = chosen
+
     se = frappe.new_doc("Stock Entry")
+    se.stock_entry_type = "Material Issue"
     if getattr(jc, "company", None):
         se.company = jc.company
     if frappe.db.has_column("Stock Entry", "custom_job_card"):
         se.custom_job_card = jc.name
-    se.stock_entry_type = "Material Issue"
     se.posting_date = today()
-    se.remarks = f"Digital Pick List | Job Card {jc.name} | Vehicle {jc.vehicle}"
+    se.remarks = f"Picked & Issued for Job Card {jc.name} | Vehicle {jc.vehicle}"
+
     for p in to_issue:
-        se.append("items", {
+        sn_val = (getattr(p, "serial_or_dot_no", None) or "").strip()
+        row = {
             "item_code": p.item_code,
             "s_warehouse": p.warehouse or "Stores - A",
-            "qty": flt(p.qty)
-        })
+            "qty": p.qty,
+        }
+        if sn_val:
+            row["serial_no"] = sn_val
+            row["use_serial_batch_fields"] = 1
+        if frappe.db.has_column("Stock Entry Detail", "custom_job_card"):
+            row["custom_job_card"] = jc.name
+        se.append("items", row)
+
     se.insert()
     se.submit()
 
@@ -1194,10 +1275,9 @@ def issue_picked_items(job_card_name, selected_row_names):
         p.is_issued = 1
         p.stock_entry_ref = se.name
 
-    if jc.status == "Waiting Parts" and not any(not p.is_issued and not p.is_returned for p in jc.parts):
+    if jc.status in ("Check-In", "Waiting Parts"):
         jc.status = "In Progress"
 
-    jc.add_comment("Comment", text=f"Digital Pick List completed by <b>{frappe.session.user}</b> — Issued {len(to_issue)} line(s) via <b>{se.name}</b>.")
     jc.flags.skip_mr_sync = True
     jc.flags.skip_status_lock = True
     frappe.flags.skip_jc_status_lock = True
@@ -1205,6 +1285,7 @@ def issue_picked_items(job_card_name, selected_row_names):
         jc.save()
     finally:
         frappe.flags.skip_jc_status_lock = False
+
     return se.name
 
 @frappe.whitelist()

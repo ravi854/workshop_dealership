@@ -1,5 +1,5 @@
 import frappe
-from frappe.utils import flt, today
+from frappe.utils import flt, today, cint
 
 def sync_po_job_card(doc, method=None):
     """Copies Workshop Job Card reference from linked Material Request onto Purchase Order & PO Items."""
@@ -944,5 +944,5 @@ def apply_company_naming_series(doc, method=None):
                 chosen_series = row.get(cf_name).strip()
                 break
 
-    if chosen_series and frappe.meta.has_field(doc.doctype, "naming_series"):
+    if chosen_series and frappe.get_meta(doc.doctype).has_field("naming_series"):
         doc.naming_series = chosen_series

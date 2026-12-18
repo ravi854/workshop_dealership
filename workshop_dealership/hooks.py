@@ -169,6 +169,7 @@ doctype_js = {
 # Hook on document methods and events
 
 # doc_events = {
+
 # 	"*": {
 # 		"on_update": "method",
 # 		"on_cancel": "method",
@@ -211,7 +212,8 @@ doc_events = {
         "after_insert": "workshop_dealership.customer_alerts.on_job_card_status_alert",
         "on_update": [
             "workshop_dealership.customer_alerts.on_job_card_status_alert",
-            "workshop_dealership.service_reminders.update_vehicle_next_service_on_job_card"
+            "workshop_dealership.service_reminders.update_vehicle_next_service_on_job_card",
+            "workshop_dealership.component_warranty.sync_job_card_component_warranties"
         ],
         "on_submit": "workshop_dealership.service_reminders.update_vehicle_next_service_on_job_card",
         "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
@@ -390,3 +392,7 @@ fixtures = [
     {"dt": "Workspace", "filters": [["module", "=", "Workshop Dealership"]]},
     {"dt": "Number Card", "filters": [["document_type", "=", "Workshop Job Card"]]},
 ]
+
+doc_events["Vehicle Unit"] = {
+    "validate": "workshop_dealership.component_warranty.calculate_vehicle_component_warranties"
+}
