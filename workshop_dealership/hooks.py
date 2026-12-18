@@ -373,3 +373,15 @@ scheduler_events = {
         "workshop_dealership.digest.send_scheduled_workshop_digest"
     ]
 }
+
+
+fixtures = [
+    {"dt": "Custom Field", "filters": [["dt", "in", [
+        "Job Card Time Log", "Quotation", "Sales Order", "Sales Invoice",
+        "Purchase Order", "Purchase Invoice", "Material Request",
+        "Stock Entry", "Customer", "Supplier", "Item"
+    ]]]},
+    {"dt": "Print Format", "filters": [["module", "=", "Workshop Dealership"]]},
+    {"dt": "Workspace", "filters": [["module", "=", "Workshop Dealership"]]},
+    {"dt": "Number Card", "filters": [["document_type", "=", "Workshop Job Card"]]},
+]
