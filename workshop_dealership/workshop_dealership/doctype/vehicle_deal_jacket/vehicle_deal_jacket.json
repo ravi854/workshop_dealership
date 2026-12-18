@@ -22,7 +22,47 @@
   "trade_in_settlement",
   "net_payable",
   "sales_invoice_ref",
-  "amended_from"
+  "amended_from",
+  "company",
+  "deal_date",
+  "deal_status",
+  "customer_name",
+  "buyer_id_number",
+  "buyer_mobile",
+  "vehicle_unit",
+  "vehicle_make_model",
+  "vehicle_year",
+  "vehicle_colour",
+  "vin_number",
+  "engine_number",
+  "registration_number",
+  "odometer_km",
+  "vehicle_selling_price",
+  "otr_admin_fee",
+  "warranty_service_plan",
+  "accessories_extras",
+  "total_deal_price",
+  "vat_portion",
+  "recon_job_card",
+  "tradein_make_model",
+  "tradein_year",
+  "tradein_reg_no",
+  "tradein_vin",
+  "tradein_odometer",
+  "tradein_allowance",
+  "tradein_settlement_bank",
+  "tradein_settlement_amount",
+  "net_tradein_equity",
+  "payment_method",
+  "finance_ref_no",
+  "cash_deposit_paid",
+  "balance_financed_or_due",
+  "fica_verified",
+  "rwc_obtained",
+  "natis_submitted",
+  "microdot_verified",
+  "license_plates_issued",
+  "special_conditions"
  ],
  "fields": [
   {
@@ -122,6 +162,239 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "default": "Today",
+   "fieldname": "deal_date",
+   "fieldtype": "Date",
+   "label": "Offer / Deal Date"
+  },
+  {
+   "default": "Offer Draft",
+   "fieldname": "deal_status",
+   "fieldtype": "Select",
+   "label": "Deal Stage",
+   "options": "Offer Draft\nFinance Applied\nFinance Approved\nNaTIS & Roadworthy\nReady for Delivery\nDelivered & Invoiced"
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Purchaser Full Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "buyer_id_number",
+   "fieldtype": "Data",
+   "label": "SA ID / Company Reg No"
+  },
+  {
+   "fieldname": "buyer_mobile",
+   "fieldtype": "Data",
+   "label": "Purchaser Mobile"
+  },
+  {
+   "fieldname": "vehicle_unit",
+   "fieldtype": "Link",
+   "label": "Vehicle Unit",
+   "options": "Vehicle Unit"
+  },
+  {
+   "fieldname": "vehicle_make_model",
+   "fieldtype": "Data",
+   "label": "Make & Model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vehicle_year",
+   "fieldtype": "Data",
+   "label": "Model Year"
+  },
+  {
+   "fieldname": "vehicle_colour",
+   "fieldtype": "Data",
+   "label": "Colour"
+  },
+  {
+   "fieldname": "vin_number",
+   "fieldtype": "Data",
+   "label": "VIN / Chassis Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "engine_number",
+   "fieldtype": "Data",
+   "label": "Engine Number"
+  },
+  {
+   "fieldname": "registration_number",
+   "fieldtype": "Data",
+   "label": "Registration Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "odometer_km",
+   "fieldtype": "Int",
+   "label": "Odometer Reading (km)"
+  },
+  {
+   "fieldname": "vehicle_selling_price",
+   "fieldtype": "Currency",
+   "label": "Vehicle Retail Price (Incl. VAT)"
+  },
+  {
+   "fieldname": "otr_admin_fee",
+   "fieldtype": "Currency",
+   "label": "On-The-Road / Licensing & Admin Fee"
+  },
+  {
+   "fieldname": "warranty_service_plan",
+   "fieldtype": "Currency",
+   "label": "Extended Warranty / Service Plan"
+  },
+  {
+   "fieldname": "accessories_extras",
+   "fieldtype": "Currency",
+   "label": "Accessories / Smash & Grab / Tracker"
+  },
+  {
+   "fieldname": "total_deal_price",
+   "fieldtype": "Currency",
+   "label": "Total Purchase Price (Incl. VAT)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vat_portion",
+   "fieldtype": "Currency",
+   "label": "Included 15% VAT Portion",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recon_job_card",
+   "fieldtype": "Link",
+   "label": "Linked Recon Job Card",
+   "options": "Workshop Job Card",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "tradein_make_model",
+   "fieldtype": "Data",
+   "label": "Trade-In Make & Model"
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "tradein_year",
+   "fieldtype": "Data",
+   "label": "Trade-In Year"
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "tradein_reg_no",
+   "fieldtype": "Data",
+   "label": "Trade-In Registration No"
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "tradein_vin",
+   "fieldtype": "Data",
+   "label": "Trade-In VIN / Chassis No"
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "tradein_odometer",
+   "fieldtype": "Int",
+   "label": "Trade-In Odometer (km)"
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "tradein_allowance",
+   "fieldtype": "Currency",
+   "label": "Gross Trade-In Allowance (R)"
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "tradein_settlement_bank",
+   "fieldtype": "Data",
+   "label": "Settlement Bank / Institution"
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "tradein_settlement_amount",
+   "fieldtype": "Currency",
+   "label": "Less Existing Settlement Amount (R)"
+  },
+  {
+   "depends_on": "eval:doc.has_trade_in",
+   "fieldname": "net_tradein_equity",
+   "fieldtype": "Currency",
+   "label": "Net Trade-In Equity (R)",
+   "read_only": 1
+  },
+  {
+   "default": "Bank Finance (Instalment Sale)",
+   "fieldname": "payment_method",
+   "fieldtype": "Select",
+   "label": "Settlement Method",
+   "options": "Bank Finance (Instalment Sale)\nCash / EFT\nSplit Cash + Bank Finance"
+  },
+  {
+   "depends_on": "eval:doc.payment_method != \"Cash / EFT\"",
+   "fieldname": "finance_ref_no",
+   "fieldtype": "Data",
+   "label": "Bank Deal / Application Ref"
+  },
+  {
+   "fieldname": "cash_deposit_paid",
+   "fieldtype": "Currency",
+   "label": "Cash Deposit / EFT Paid (R)"
+  },
+  {
+   "fieldname": "balance_financed_or_due",
+   "fieldtype": "Currency",
+   "label": "Balance Financed / Cash Due on Delivery (R)",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "fica_verified",
+   "fieldtype": "Check",
+   "label": "1. FICA Verified (SA ID & Proof of Address)"
+  },
+  {
+   "default": "0",
+   "fieldname": "rwc_obtained",
+   "fieldtype": "Check",
+   "label": "2. Roadworthy Certificate (RWC) Obtained"
+  },
+  {
+   "default": "0",
+   "fieldname": "natis_submitted",
+   "fieldtype": "Check",
+   "label": "3. NaTIS Change of Ownership (NCO / RLV) Submitted"
+  },
+  {
+   "default": "0",
+   "fieldname": "microdot_verified",
+   "fieldtype": "Check",
+   "label": "4. Microdot Certificate & Police Clearance Verified"
+  },
+  {
+   "default": "0",
+   "fieldname": "license_plates_issued",
+   "fieldtype": "Check",
+   "label": "5. License Disc & Number Plates Fitted"
+  },
+  {
+   "fieldname": "special_conditions",
+   "fieldtype": "Small Text",
+   "label": "Special Offer Conditions / Accessories Notes"
   }
  ],
  "grid_page_length": 50,
@@ -129,7 +402,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-12 12:49:21.910622",
+ "modified": "2026-12-18 17:56:46.045473",
  "modified_by": "Administrator",
  "module": "Workshop Dealership",
  "name": "Vehicle Deal Jacket",

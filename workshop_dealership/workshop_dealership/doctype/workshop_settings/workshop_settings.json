@@ -50,7 +50,14 @@
   "alert_cust_on_quote_ready",
   "cust_alerts_col",
   "alert_cust_on_parts_arrived",
-  "alert_cust_on_vehicle_ready"
+  "alert_cust_on_vehicle_ready",
+  "svc_reminder_section",
+  "enable_service_reminders",
+  "default_service_interval_km",
+  "default_service_interval_months",
+  "svc_reminder_col",
+  "reminder_lead_days",
+  "reminder_lead_km"
  ],
  "fields": [
   {
@@ -320,6 +327,45 @@
    "fieldname": "alert_cust_on_vehicle_ready",
    "fieldtype": "Check",
    "label": "Notify Customer When Vehicle Is Ready for Collection"
+  },
+  {
+   "fieldname": "svc_reminder_section",
+   "fieldtype": "Section Break",
+   "label": "Automated Service Interval Reminders"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_service_reminders",
+   "fieldtype": "Check",
+   "label": "Enable Automated Service Interval Reminders"
+  },
+  {
+   "default": "15000",
+   "fieldname": "default_service_interval_km",
+   "fieldtype": "Int",
+   "label": "Default Service Interval (km)"
+  },
+  {
+   "default": "12",
+   "fieldname": "default_service_interval_months",
+   "fieldtype": "Int",
+   "label": "Default Service Interval (Months)"
+  },
+  {
+   "fieldname": "svc_reminder_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "fieldname": "reminder_lead_days",
+   "fieldtype": "Int",
+   "label": "Send Reminder Days Before Due Date"
+  },
+  {
+   "default": "1000",
+   "fieldname": "reminder_lead_km",
+   "fieldtype": "Int",
+   "label": "Send Reminder km Before Due Odometer"
   }
  ],
  "grid_page_length": 50,
@@ -327,7 +373,7 @@
  "issingle": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-18 16:10:16.765588",
+ "modified": "2026-12-18 17:59:45.753223",
  "modified_by": "Administrator",
  "module": "Workshop Dealership",
  "name": "Workshop Settings",

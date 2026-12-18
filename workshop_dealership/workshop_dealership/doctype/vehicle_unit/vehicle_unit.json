@@ -19,7 +19,16 @@
   "customer",
   "item_code",
   "serial_no",
-  "natis_status"
+  "natis_status",
+  "service_interval_section",
+  "service_interval_km",
+  "service_interval_months",
+  "last_service_date",
+  "last_service_odometer",
+  "col_svc_int",
+  "next_service_due_date",
+  "next_service_due_km",
+  "last_reminder_sent_on"
  ],
  "fields": [
   {
@@ -96,13 +105,64 @@
    "fieldtype": "Select",
    "label": "NaTIS Status",
    "options": "With Owner\nIn Dealer Stock\nBank Financed\nTransferred"
+  },
+  {
+   "fieldname": "service_interval_section",
+   "fieldtype": "Section Break",
+   "label": "Service Interval & Maintenance Reminders"
+  },
+  {
+   "default": "15000",
+   "fieldname": "service_interval_km",
+   "fieldtype": "Int",
+   "label": "Service Interval (km)"
+  },
+  {
+   "default": "12",
+   "fieldname": "service_interval_months",
+   "fieldtype": "Int",
+   "label": "Service Interval (Months)"
+  },
+  {
+   "fieldname": "last_service_date",
+   "fieldtype": "Date",
+   "label": "Last Service Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_service_odometer",
+   "fieldtype": "Int",
+   "label": "Last Service Odometer (km)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_svc_int",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "next_service_due_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Next Service Due Date"
+  },
+  {
+   "fieldname": "next_service_due_km",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Next Service Due Odometer (km)"
+  },
+  {
+   "fieldname": "last_reminder_sent_on",
+   "fieldtype": "Date",
+   "label": "Last Service Reminder Sent On",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-12 12:49:19.677546",
+ "modified": "2026-12-18 17:59:44.747348",
  "modified_by": "Administrator",
  "module": "Workshop Dealership",
  "name": "Vehicle Unit",

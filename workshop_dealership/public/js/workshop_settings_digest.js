@@ -109,3 +109,30 @@ frappe.ui.form.on("Workshop Job Card", {
         }
     }
 });
+
+frappe.ui.form.on("Vehicle Unit", {
+    refresh(frm) {
+        if (!frm.is_new() && frm.doc.customer) {
+            frm.add_custom_button(__("Send Service Reminder (WhatsApp)"), () => {
+                frappe.call({
+                    method: "workshop_dealership.service_reminders.send_manual_vehicle_service_reminder",
+                    args: { vehicle_name: frm.doc.name },
+                    callback(r) {
+                        const res = r.message || {};
+                        if (res.email) {
+                            frappe.show_alert({ message: __("Service reminder emailed to {0}", [res.email]), indicator: "green" });
+                        }
+                        if (res.wa_url) {
+                            window.open(res.wa_url, "_blank");
+                        } else {
+                            frappe.msgprint({
+                                title: __("Service Reminder Message"),
+                                message: `<pre style="white-space:pre-wrap;font-size:12.5px;">${frappe.utils.escape_html(res.wa_text || "")}</pre>`
+                            });
+                        }
+                    }
+                });
+            }, __("Actions"));
+        }
+    }
+});

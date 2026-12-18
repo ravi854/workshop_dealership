@@ -209,7 +209,11 @@ doc_events = {
     },
     "Workshop Job Card": {
         "after_insert": "workshop_dealership.customer_alerts.on_job_card_status_alert",
-        "on_update": "workshop_dealership.customer_alerts.on_job_card_status_alert",
+        "on_update": [
+            "workshop_dealership.customer_alerts.on_job_card_status_alert",
+            "workshop_dealership.service_reminders.update_vehicle_next_service_on_job_card"
+        ],
+        "on_submit": "workshop_dealership.service_reminders.update_vehicle_next_service_on_job_card",
         "before_insert": "workshop_dealership.procurement_hooks.apply_company_naming_series",
         "before_save": "workshop_dealership.procurement_hooks.enforce_job_card_status_lock",
         "on_change": [
@@ -370,7 +374,8 @@ app_include_js = [
 
 scheduler_events = {
     "daily_long": [
-        "workshop_dealership.digest.send_scheduled_workshop_digest"
+        "workshop_dealership.digest.send_scheduled_workshop_digest",
+        "workshop_dealership.service_reminders.run_daily_service_reminders"
     ]
 }
 
