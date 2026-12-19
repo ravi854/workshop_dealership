@@ -2,12 +2,20 @@ import frappe
 
 @frappe.whitelist()
 def get_board_data():
-    """Fetches all active (unsubmitted/open) Job Cards enriched with Vehicle & Technician details."""
-    statuses = ["Check-In", "Waiting Quote Approval", "In Progress", "Waiting Parts", "Quality Control", "Ready"]
+    """Fetches all active (unsubmitted/open) Job Cards enriched with Vehicle & Technician details using composite index & multi-company permissions."""
+    statuses = ("Check-In", "Waiting Quote Approval", "In Progress", "Waiting Parts", "Quality Control", "Ready")
 
-    job_cards = frappe.db.sql("""
+    allowed_companies = frappe.get_list("Company", pluck="name")
+    company_filter = ""
+    params = {"statuses": statuses}
+    if allowed_companies:
+        company_filter = "AND (jc.company IN %(companies)s OR jc.company IS NULL OR jc.company = '')"
+        params["companies"] = tuple(allowed_companies)
+
+    return frappe.db.sql(f"""
         SELECT
             jc.name,
+            jc.company,
             jc.job_type,
             jc.status,
             jc.vehicle,
@@ -27,15 +35,14 @@ def get_board_data():
         LEFT JOIN `tabEmployee` e ON jc.assigned_technician = e.name
         WHERE jc.docstatus = 0
           AND jc.status IN %(statuses)s
+          {company_filter}
         ORDER BY jc.modified DESC
-    """, {"statuses": statuses}, as_dict=True)
-
-    return job_cards
+    """, params, as_dict=True)
 
 @frappe.whitelist()
 def update_job_status(job_card, new_status):
     """Updates Job Card status when dragged & dropped into a new Kanban column."""
-    allowed = ["Check-In", "Waiting Quote Approval", "In Progress", "Waiting Parts", "Quality Control", "Ready"]
+    allowed = ("Check-In", "Waiting Quote Approval", "In Progress", "Waiting Parts", "Quality Control", "Ready")
     if new_status not in allowed:
         frappe.throw("Invalid workshop status.")
 
