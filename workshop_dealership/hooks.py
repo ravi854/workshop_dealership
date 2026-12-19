@@ -14,7 +14,7 @@ app_license = "mit"
 add_to_apps_screen = [
     {
         "name": "workshop_dealership",
-        "logo": "/assets/workshop_dealership/images/logo.svg",
+        "logo": "/files/workshop_icon.png",
         "title": "Workshop & Dealership",
         "route": "/desk/workshop-job-card",
         "route": "/desk/workshop-board",
