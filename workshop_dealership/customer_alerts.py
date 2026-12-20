@@ -39,7 +39,7 @@ def _get_customer_contact(customer_id):
 def _build_milestone_message(milestone, company_name, cust_name, ref_doc, vehicle_label="", total_amt=0.0):
     titles = {
         "CHECKIN": ("Vehicle Checked In", f"Good day {cust_name}, your vehicle *{vehicle_label}* has been checked into *{company_name}* under Job Card *{ref_doc}*. We will keep you updated as soon as our inspection & estimate are ready."),
-        "QUOTE": ("Repair Quotation Ready", f"Good day {cust_name}, your repair quotation *{ref_doc}* for vehicle *{vehicle_label}* is ready for approval (Total: *R {flt(total_amt):,.2f}* Incl. VAT). Review & approve online here: {frappe.get_attr('workshop_dealership.www.quote-approval.get_quote_approval_url')(ref_doc)}"),
+        "QUOTE": ("Repair Quotation Ready", f"Good day {cust_name}, your repair quotation *{ref_doc}* for vehicle *{vehicle_label}* is ready for approval (Total: *R {flt(total_amt):,.2f}* Incl. VAT). Review & approve online here: {frappe.get_attr('workshop_dealership.www.quote_approval.get_quote_approval_url')(ref_doc)}"),
         "IN_PROGRESS": ("Parts Arrived — Repair In Progress", f"Good day {cust_name}, good news! All required parts for your vehicle *{vehicle_label}* (Job Card *{ref_doc}*) have arrived and our technician is actively working on your vehicle."),
         "READY": ("Vehicle Ready for Collection", f"Good day {cust_name}, your vehicle *{vehicle_label}* (Job Card *{ref_doc}*) has passed final Quality Control and is *READY FOR COLLECTION* at *{company_name}*. Total Due: *R {flt(total_amt):,.2f}* Incl. VAT."),
     }
@@ -80,7 +80,7 @@ def _dispatch_customer_alert(company, customer_id, milestone, ref_doctype, ref_n
         except Exception:
             frappe.log_error(frappe.get_traceback(), "Customer Status Alert Email Error")
 
-    # 2. Send WhatsApp via Webhook (if configured) + generate wa.me URL
+    # 2. Send WhatsApp via Webhook (if configured) + generate wa.me/ URL
     webhook = (getattr(ws, "digest_whatsapp_webhook_url", None) or "").strip()
     wa_url = ""
     if contact["phone"]:
@@ -89,7 +89,7 @@ def _dispatch_customer_alert(company, customer_id, milestone, ref_doctype, ref_n
                 requests.post(webhook, json={"phone": contact["phone"], "message": wa_text}, timeout=8)
             except Exception:
                 frappe.log_error(frappe.get_traceback(), "Customer WhatsApp Webhook Error")
-        wa_url = f"https://wa.me{contact['phone']}?text={urllib.parse.quote(wa_text)}"
+        wa_url = f"https://wa.me/{contact['phone']}?text={urllib.parse.quote(wa_text)}"
 
     # Stamp milestone marker in timeline comments
     doc = frappe.get_doc(ref_doctype, ref_name)
@@ -137,7 +137,7 @@ def send_manual_job_card_whatsapp(job_card_name):
 @frappe.whitelist()
 def get_quotation_whatsapp_approval_link(qtn_name):
     qtn = frappe.get_doc("Quotation", qtn_name)
-    portal_url = frappe.get_attr("workshop_dealership.www.quote-approval.get_quote_approval_url")(qtn.name)
+    portal_url = frappe.get_attr("workshop_dealership.www.quote_approval.get_quote_approval_url")(qtn.name)
     contact = _get_customer_contact(qtn.party_name if qtn.quotation_to == "Customer" else None)
     veh_label = getattr(qtn, "custom_registration_number", None) or getattr(qtn, "custom_vehicle_unit", None) or ""
     company_name = qtn.company or frappe.db.get_single_value("Global Defaults", "default_company") or "Our Workshop"
@@ -147,5 +147,5 @@ def get_quotation_whatsapp_approval_link(qtn_name):
         f"from *{company_name}* is ready (Total: *R {flt(qtn.grand_total):,.2f}* Incl. VAT).\n\n"
         f"Please review and approve or decline online here:\n{portal_url}"
     )
-    wa_url = f"https://wa.me{contact['phone']}?text={urllib.parse.quote(msg)}" if contact["phone"] else ""
+    wa_url = f"https://wa.me/{contact['phone']}?text={urllib.parse.quote(msg)}" if contact["phone"] else ""
     return {"portal_url": portal_url, "wa_url": wa_url, "message": msg}

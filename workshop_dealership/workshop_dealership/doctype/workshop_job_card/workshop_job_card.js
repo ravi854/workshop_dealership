@@ -197,7 +197,7 @@ frappe.ui.form.on("Workshop Job Card", {
                                     { label: __("Customer Mobile (27 Format)"), fieldname: "phone", fieldtype: "Data", default: d.phone_27, reqd: 1 },
                                     { label: __("Message Preview"), fieldname: "msg", fieldtype: "Small Text", default: d.message, reqd: 1 }
                                 ],
-                                primary_action_label: __("Open WhatsApp (1-Tap wa.me)"),
+                                primary_action_label: __("Open WhatsApp (1-Tap wa.me/)"),
                                 primary_action(vals) {
                                     let clean_num = (vals.phone || "").replace(/\D/g, "");
                                     let url = `https://wa.me/${clean_num}?text=${encodeURIComponent(vals.msg)}`;

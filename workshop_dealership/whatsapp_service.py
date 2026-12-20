@@ -48,7 +48,7 @@ def _get_job_customer_context(jc):
 
 @frappe.whitelist()
 def get_whatsapp_message_payload(job_card_name, custom_status=None):
-    """Builds a pre-filled South African WhatsApp message & wa.me URL for the Job Card."""
+    """Builds a pre-filled South African WhatsApp message & wa.me/ URL for the Job Card."""
     jc = frappe.get_doc("Workshop Job Card", job_card_name)
     ctx = _get_job_customer_context(jc)
     comp_name = frappe.db.get_default("company") or "Our Workshop"

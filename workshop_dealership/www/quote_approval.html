@@ -104,6 +104,16 @@
               <div>
                 <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Your Full Name *</label>
                 <input type="text" id="approver_name" class="form-control" placeholder="e.g. John Doe" required>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px;">
+            <div>
+              <label style="display:block;font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;">SA ID / SA Licence or Passport Number *</label>
+              <input type="text" id="qa-approver-id-no" class="form-control" placeholder="e.g. SA ID, SA Driver Licence, or Passport No." style="width:100%;height:40px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;">Cell / Mobile Number *</label>
+              <input type="tel" id="qa-approver-mobile" class="form-control" placeholder="e.g. 0821234567" style="width:100%;height:40px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;">
+            </div>
               </div>
               <div>
                 <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Order / Claim No. or Notes (Optional)</label>
@@ -137,12 +147,14 @@ function sendDecision(decision) {
         return;
     }
     frappe.call({
-        method: "workshop_dealership.www.quote-approval.submit_quote_decision",
+        method: "workshop_dealership.www.quote_approval.submit_quote_decision",
         args: {
             qtn_name: "{{ qtn.name if valid else '' }}",
             token: "{{ token if valid else '' }}",
             decision: decision,
             approver_name: name,
+                    approver_id_no: (document.getElementById("qa-approver-id-no")?.value || "").trim(),
+                    approver_mobile: (document.getElementById("qa-approver-mobile")?.value || "").trim(),
             customer_notes: notes
         },
         freeze: true,

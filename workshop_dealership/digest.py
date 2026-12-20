@@ -169,7 +169,7 @@ def send_scheduled_workshop_digest(force_manual=0):
             now=True
         )
 
-    # 2. Send WhatsApp via Webhook (if configured) & prepare wa.me links
+    # 2. Send WhatsApp via Webhook (if configured) & prepare wa.me/ links
     raw_phones = (getattr(ws, "digest_whatsapp_numbers", None) or "").strip()
     phones = ["".join(ch for ch in p if ch.isdigit()) for p in raw_phones.replace("\n", ",").split(",") if any(ch.isdigit() for ch in p)]
     webhook = (getattr(ws, "digest_whatsapp_webhook_url", None) or "").strip()
@@ -181,7 +181,7 @@ def send_scheduled_workshop_digest(force_manual=0):
                 requests.post(webhook, json={"phone": ph, "message": payload["wa_text"]}, timeout=8)
             except Exception:
                 frappe.log_error(frappe.get_traceback(), "Workshop WhatsApp Digest Webhook Error")
-        wa_links.append(f"https://wa.me{ph}?text={urllib.parse.quote(payload['wa_text'])}")
+        wa_links.append(f"https://wa.me/{ph}?text={urllib.parse.quote(payload['wa_text'])}")
 
     return {
         "status": "sent",

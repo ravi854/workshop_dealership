@@ -95,7 +95,7 @@ def _send_reminder_for_vehicle(veh, company_name, webhook_url="", force_manual=0
                 requests.post(webhook_url, json={"phone": contact["phone"], "message": wa_text}, timeout=8)
             except Exception:
                 frappe.log_error(frappe.get_traceback(), "Service Interval Reminder WhatsApp Error")
-        wa_url = f"https://wa.me{contact['phone']}?text={urllib.parse.quote(wa_text)}"
+        wa_url = f"https://wa.me/{contact['phone']}?text={urllib.parse.quote(wa_text)}"
 
     frappe.db.set_value("Vehicle Unit", veh.name, "last_reminder_sent_on", nowdate(), update_modified=False)
     veh.add_comment("Comment", text=f"<b>Service Interval Reminder Sent</b> to <b>{contact['name']}</b> ({contact['email'] or contact['phone'] or 'No contact'}).")

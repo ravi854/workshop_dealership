@@ -80,22 +80,40 @@ frappe.ui.form.on("Quotation", {
 
 frappe.ui.form.on("Quotation", {
     refresh(frm) {
-        if (!frm.is_new() && frm.doc.docstatus === 1) {
-            frm.add_custom_button(__("Send Online Approval Link"), () => {
+        if (!frm.is_new() && frm.doc.docstatus < 2) {
+            frm.add_custom_button(__("Online Approval Link"), () => {
                 frappe.call({
-                    method: "workshop_dealership.customer_alerts.get_quotation_whatsapp_approval_link",
+                    method: "workshop_dealership.www.quote_approval.get_quote_approval_url",
                     args: { qtn_name: frm.doc.name },
                     callback(r) {
-                        const d = r.message || {};
-                        if (d.wa_url) {
-                            window.open(d.wa_url, "_blank");
-                        }
-                        frappe.msgprint({
+                        if (!r.message) return;
+                        const approvalUrl = r.message;
+                        const rawMob = (frm.doc.contact_mobile || "").trim();
+                        let digits = rawMob.replace(/\D/g, "");
+                        if (digits.startsWith("0") && digits.length === 10) digits = "27" + digits.slice(1);
+                        const waText = encodeURIComponent(`Please review & approve Quotation ${frm.doc.name} (R ${Number(frm.doc.grand_total || 0).toFixed(2)} Incl. VAT) online:\n${approvalUrl}`);
+                        const waHref = digits ? ("https://wa.me" + "/" + digits + "?text=" + waText) : ("https://wa.me" + "/?text=" + waText);
+
+                        let d = new frappe.ui.Dialog({
                             title: __("Customer Online Quote Approval Link"),
-                            message: `
-                                <p>Share this link with your customer to approve or decline online:</p>
-                                <input type="text" class="form-control" value="${d.portal_url}" readonly onclick="this.select()">
-                            `
+                            fields: [
+                                {
+                                    fieldtype: "HTML",
+                                    fieldname: "link_html",
+                                    options: `
+                                        <p>Share this link with your customer to approve or decline online:</p>
+                                        <input type="text" class="form-control" value="${approvalUrl}" readonly onclick="this.select()" style="margin-bottom:12px;">
+                                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                            <button type="button" class="btn btn-default btn-sm qtn-copy-btn" style="font-weight:700;">Copy Link</button>
+                                            <a href="${waHref}" target="_blank" class="btn btn-success btn-sm" style="font-weight:700;">Share on WhatsApp &rarr;</a>
+                                        </div>
+                                    `
+                                }
+                            ]
+                        });
+                        d.show();
+                        d.$wrapper.find(".qtn-copy-btn").on("click", () => {
+                            frappe.utils.copy_to_clipboard(approvalUrl);
                         });
                     }
                 });

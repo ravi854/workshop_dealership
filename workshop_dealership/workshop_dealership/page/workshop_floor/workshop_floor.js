@@ -485,7 +485,7 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                             frappe.msgprint(__("Please enter a valid mobile number."));
                             return;
                         }
-                        let url = "https://wa.me" + String.fromCharCode(47) + clean_num + "?text=" + encodeURIComponent(vals.msg);
+                        let url = "https://wa.me/" + String.fromCharCode(47) + clean_num + "?text=" + encodeURIComponent(vals.msg);
                         dlg.hide();
                         window.location.href = url;
                     }

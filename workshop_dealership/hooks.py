@@ -396,3 +396,7 @@ fixtures = [
 doc_events["Vehicle Unit"] = {
     "validate": "workshop_dealership.component_warranty.calculate_vehicle_component_warranties"
 }
+
+website_route_rules = [
+    {"from_route": "/quote-approval", "to_route": "quote_approval"},
+]
