@@ -8,6 +8,7 @@ frappe.pages["workshop-board"].on_page_load = function (wrapper) {
     // Primary & Secondary Top Action Buttons
     page.set_primary_action(__("+ New Job Card"), () => frappe.new_doc("Workshop Job Card"));
     page.set_secondary_action(__("Refresh Board"), () => load_board());
+    page.add_inner_button(__("TV Wallboard"), () => frappe.set_route("workshop-board-tv"));
 
     // Live Filter Bar (Search by Reg, VIN, Customer + Job Type Filter)
     let search_field = page.add_field({
@@ -192,3 +193,4 @@ frappe.pages["workshop-board"].on_page_load = function (wrapper) {
         }
     }, 60000);
 };
+
