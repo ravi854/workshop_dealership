@@ -398,5 +398,6 @@ doc_events["Vehicle Unit"] = {
 }
 
 website_route_rules = [
+    {"from_route": "/service-rating", "to_route": "service_rating"},
     {"from_route": "/quote-approval", "to_route": "quote_approval"},
 ]

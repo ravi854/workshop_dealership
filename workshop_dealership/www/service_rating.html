@@ -1,0 +1,125 @@
+{% extends "templates/web.html" %}
+{% block title %}Rate Your Service Experience — {{ company_name if valid else "Service Feedback" }}{% endblock %}
+
+{% block page_content %}
+<style>
+  .csi-shell { max-width: 520px; margin: 22px auto 40px auto; padding: 0 14px; font-family: system-ui, -apple-system, sans-serif; }
+  .csi-hdr { background: linear-gradient(135deg, #0b1c20 0%, #0f5c56 100%); color: #fff; padding: 22px; border-radius: 14px 14px 0 0; text-align: center; }
+  .csi-body { background: #fff; border: 1px solid #cbd5e1; border-top: none; padding: 22px; border-radius: 0 0 14px 14px; box-shadow: 0 8px 24px rgba(15,23,42,0.08); }
+  .csi-stars { display: flex; justify-content: center; gap: 10px; margin: 14px 0; }
+  .csi-star { font-size: 42px; color: #cbd5e1; cursor: pointer; transition: transform .15s, color .15s; user-select: none; line-height: 1; }
+  .csi-star.active, .csi-star:hover { color: #f59e0b; transform: scale(1.12); }
+  .csi-lbl { display: block; font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 5px; }
+  .csi-inp { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 9px 12px; font-size: 14px; box-sizing: border-box; }
+  .csi-btn { width: 100%; height: 48px; border-radius: 10px; border: none; background: #0f766e; color: #fff; font-size: 15.5px; font-weight: 800; cursor: pointer; margin-top: 14px; }
+</style>
+
+<div class="csi-shell">
+  {% if not valid %}
+    <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:22px;border-radius:12px;text-align:center;">
+      <h3 style="margin-top:0;">Unable to Load Rating Page</h3>
+      <p style="margin-bottom:0;">{{ error_msg }}</p>
+    </div>
+  {% else %}
+    <div class="csi-hdr">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#5eead4;font-weight:700;">Customer Satisfaction Survey</div>
+      <h2 style="margin:4px 0;font-size:21px;font-weight:900;color:#fff;">{{ company_name }}</h2>
+      <div style="font-size:13px;opacity:0.92;">Job Ref: <b>{{ jc_name }}</b> &bull; {{ vehicle_display }}</div>
+    </div>
+
+    <div class="csi-body">
+      <div id="csi-done" style="{% if not already_rated %}display:none;{% endif %}background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:18px;text-align:center;color:#166534;">
+        <div style="font-size:28px;color:#f59e0b;margin-bottom:4px;" id="csi-done-stars">{% if already_rated %}{{ "★" * existing_rating }}{% endif %}</div>
+        <h4 style="margin:0 0 6px 0;font-weight:800;">Thank You for Your Feedback!</h4>
+        <p style="margin:0;font-size:13.5px;color:#334155;">Your service rating has been recorded with our Service Manager.</p>
+      </div>
+
+      <div id="csi-form" style="{% if already_rated %}display:none;{% endif %}">
+        <div style="text-align:center;font-size:14px;color:#334155;">
+          Hi <b>{{ customer_name }}</b>, how would you rate our service on your <b>{{ vehicle_display }}</b>?
+        </div>
+
+        <div class="csi-stars" id="csi-star-row">
+          <span class="csi-star" data-val="1">&#9733;</span>
+          <span class="csi-star" data-val="2">&#9733;</span>
+          <span class="csi-star" data-val="3">&#9733;</span>
+          <span class="csi-star" data-val="4">&#9733;</span>
+          <span class="csi-star" data-val="5">&#9733;</span>
+        </div>
+        <div id="csi-star-caption" style="text-align:center;font-size:13px;font-weight:700;color:#0f766e;min-height:20px;margin-bottom:12px;">Tap a star above to rate (1 = Poor, 5 = Excellent)</div>
+
+        <div style="margin-bottom:12px;">
+          <label class="csi-lbl">Was your vehicle ready on time &amp; fixed right first time?</label>
+          <select id="csi-timeliness" class="csi-inp" style="height:44px;">
+            <option>On Time &amp; Fixed First Time</option>
+            <option>Minor Delay — Otherwise Good</option>
+            <option>Delayed Delivery</option>
+            <option>Follow-Up Attention Needed</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="csi-lbl">Comments or Suggestions for Our Team (Optional)</label>
+          <textarea id="csi-feedback" rows="3" class="csi-inp" placeholder="Tell us about your advisor, technician, or vehicle handover..."></textarea>
+        </div>
+
+        <button type="button" id="csi-submit" class="csi-btn">Submit Service Rating</button>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let selectedStars = 0;
+    const captions = {
+        1: "1 / 5 — Very Dissatisfied (Service Manager will follow up)",
+        2: "2 / 5 — Dissatisfied (Service Manager will follow up)",
+        3: "3 / 5 — Average / Could Improve",
+        4: "4 / 5 — Good Service",
+        5: "5 / 5 — Excellent Service!"
+    };
+
+    const stars = document.querySelectorAll(".csi-star");
+    stars.forEach((st) => {
+        st.addEventListener("click", () => {
+            selectedStars = parseInt(st.dataset.val, 10);
+            stars.forEach((s) => s.classList.toggle("active", parseInt(s.dataset.val, 10) <= selectedStars));
+            document.getElementById("csi-star-caption").textContent = captions[selectedStars] || "";
+        });
+    });
+
+    document.getElementById("csi-submit")?.addEventListener("click", function () {
+        if (!selectedStars) {
+            alert("Please tap a star rating from 1 to 5 before submitting.");
+            return;
+        }
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = "Submitting Rating...";
+
+        frappe.call({
+            method: "workshop_dealership.www.service_rating.submit_csi_rating",
+            args: {
+                jc_name: "{{ jc_name if valid else '' }}",
+                token: "{{ token if valid else '' }}",
+                rating: selectedStars,
+                timeliness: document.getElementById("csi-timeliness")?.value || "On Time & Fixed First Time",
+                feedback: (document.getElementById("csi-feedback")?.value || "").trim()
+            },
+            callback(r) {
+                if (r.message) {
+                    document.getElementById("csi-form").style.display = "none";
+                    document.getElementById("csi-done").style.display = "block";
+                    document.getElementById("csi-done-stars").textContent = "★".repeat(selectedStars) + "☆".repeat(5 - selectedStars);
+                }
+            },
+            error() {
+                btn.disabled = false;
+                btn.textContent = "Submit Service Rating";
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

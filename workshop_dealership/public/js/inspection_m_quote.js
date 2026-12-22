@@ -121,3 +121,46 @@ frappe.ui.form.on("Quotation", {
         }
     }
 });
+
+frappe.ui.form.on("Workshop Job Card", {
+    refresh(frm) {
+        if (frm.is_new()) return;
+        if (frm.doc.csi_rating && frm.doc.csi_rating > 0 && !frm._csi_banner_shown) {
+            frm._csi_banner_shown = true;
+            const stars = "★".repeat(frm.doc.csi_rating) + "☆".repeat(5 - frm.doc.csi_rating);
+            frm.dashboard.add_comment(
+                `<b>Customer CSI Rating: ${frm.doc.csi_rating}/5 (${stars})</b> — ${frappe.utils.escape_html(frm.doc.csi_timeliness || "")} ${frm.doc.csi_feedback ? ("| &ldquo;" + frappe.utils.escape_html(frm.doc.csi_feedback) + "&rdquo;") : ""}`,
+                frm.doc.csi_rating <= 3 ? "red" : "green",
+                true
+            );
+        }
+        frm.add_custom_button(__("Send CSI Rating Link (WhatsApp)"), () => {
+            frappe.call({
+                method: "workshop_dealership.www.service_rating.get_csi_rating_link",
+                args: { jc_name: frm.doc.name },
+                callback(r) {
+                    const res = r.message || {};
+                    if (!res.rating_url) return;
+                    let d = new frappe.ui.Dialog({
+                        title: __("Customer Satisfaction (CSI) Post-Service Rating Link"),
+                        fields: [{
+                            fieldtype: "HTML",
+                            fieldname: "csi_html",
+                            options: `
+                                <p>Send this 10-second post-service rating link to your customer via WhatsApp:</p>
+                                <input type="text" class="form-control" value="${res.rating_url}" readonly onclick="this.select()" style="margin-bottom:12px;">
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                    <a href="${res.rating_url}" target="_blank" class="btn btn-primary btn-sm" style="font-weight:700;">Preview Rating Page &rarr;</a>
+                                    <button type="button" class="btn btn-default btn-sm csi-copy" style="font-weight:700;">Copy Link</button>
+                                    <a href="${res.wa_url}" target="_blank" class="btn btn-success btn-sm" style="font-weight:700;">Send via WhatsApp &rarr;</a>
+                                </div>
+                            `
+                        }]
+                    });
+                    d.show();
+                    d.$wrapper.find(".csi-copy").on("click", () => frappe.utils.copy_to_clipboard(res.rating_url));
+                }
+            });
+        }, __("Actions"));
+    }
+});
