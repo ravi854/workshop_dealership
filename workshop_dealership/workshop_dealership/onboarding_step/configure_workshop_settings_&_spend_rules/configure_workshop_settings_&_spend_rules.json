@@ -1,0 +1,21 @@
+{
+ "action": "Update Settings",
+ "action_label": "Open Workshop Settings",
+ "creation": "2026-12-22 18:36:26.323319",
+ "description": "Set default workshop settings, auto-approval limits, and SARS VAT preferences.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 1,
+ "is_skipped": 0,
+ "modified": "2026-12-22 18:36:26.323319",
+ "modified_by": "Administrator",
+ "name": "Configure Workshop Settings & Spend Rules",
+ "owner": "Administrator",
+ "reference_document": "Workshop Settings",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Configure Workshop Settings & Spend Rules",
+ "validate_action": 0
+}

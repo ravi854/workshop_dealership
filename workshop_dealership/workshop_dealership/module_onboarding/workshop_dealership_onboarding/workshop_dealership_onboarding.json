@@ -1,0 +1,53 @@
+{
+ "allow_roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Support Team"
+  },
+  {
+   "role": "Stock Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  }
+ ],
+ "creation": "2026-12-22 18:36:27.063543",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "idx": 0,
+ "is_complete": 0,
+ "modified": "2026-12-22 18:39:54.241027",
+ "modified_by": "Administrator",
+ "module": "Workshop Dealership",
+ "name": "Workshop Dealership Onboarding",
+ "owner": "Administrator",
+ "steps": [
+  {
+   "is_optional": 0,
+   "step": "Configure Workshop Settings & Spend Rules"
+  },
+  {
+   "is_optional": 0,
+   "step": "Register Your First Vehicle Unit"
+  },
+  {
+   "is_optional": 0,
+   "step": "Complete a 16-Point Vehicle Check-In"
+  },
+  {
+   "is_optional": 0,
+   "step": "Create a Workshop Job Card"
+  },
+  {
+   "is_optional": 0,
+   "step": "Open Live Workshop Control Board"
+  },
+  {
+   "is_optional": 0,
+   "step": "Read Workshop Staff Training Guide"
+  }
+ ],
+ "title": "Set Up Your Workshop & Dealership"
+}

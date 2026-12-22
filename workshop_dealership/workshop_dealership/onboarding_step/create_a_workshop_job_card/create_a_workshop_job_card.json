@@ -1,0 +1,21 @@
+{
+ "action": "Create Entry",
+ "action_label": "New Job Card",
+ "creation": "2026-12-22 18:36:27.045739",
+ "description": "Open a service or repair job card, assign a technician, and issue parts.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-12-22 18:36:27.045739",
+ "modified_by": "Administrator",
+ "name": "Create a Workshop Job Card",
+ "owner": "Administrator",
+ "reference_document": "Workshop Job Card",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Create a Workshop Job Card",
+ "validate_action": 1
+}

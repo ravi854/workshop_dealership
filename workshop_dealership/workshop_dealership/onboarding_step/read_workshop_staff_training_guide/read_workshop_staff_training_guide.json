@@ -1,0 +1,21 @@
+{
+ "action": "Go to Page",
+ "action_label": "Open Training Hub",
+ "creation": "2026-12-22 18:39:53.249366",
+ "description": "Interactive role-by-role Standard Operating Procedures with direct links to live screens.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-12-22 18:39:53.249366",
+ "modified_by": "Administrator",
+ "name": "Read Workshop Staff Training Guide",
+ "owner": "Administrator",
+ "path": "/desk/workshop-training",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Read Workshop Staff Training Guide",
+ "validate_action": 0
+}

@@ -1,0 +1,21 @@
+{
+ "action": "Create Entry",
+ "action_label": "New 16-Point Check-In",
+ "creation": "2026-12-22 18:36:27.040186",
+ "description": "Perform a digital walkaround check-in with odometer, fuel level, and tyre condition.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-12-22 18:36:27.040186",
+ "modified_by": "Administrator",
+ "name": "Complete a 16-Point Vehicle Check-In",
+ "owner": "Administrator",
+ "reference_document": "Inspection_M",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Complete a 16-Point Vehicle Check-In",
+ "validate_action": 1
+}
