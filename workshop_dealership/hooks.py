@@ -1,7 +1,7 @@
 app_name = "workshop_dealership"
 app_title = "Workshop Dealership"
 app_publisher = "A1ITS"
-app_description = "Oficina Like Workshop Dealership"
+app_description = "Complete Automotive Workshop, Service Bay, Parts & Vehicle Dealership ERP for ERPNext v16"
 app_email = "info@a1its.net"
 app_license = "mit"
 
