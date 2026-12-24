@@ -1,5 +1,5 @@
 {% extends "templates/web.html" %}
-{% block title %}Rate Your Service Experience — {{ company_name if valid else "Service Feedback" }}{% endblock %}
+{% block title %}Rate Your Service Experience — {{ company_name }}{% endblock %}
 
 {% block page_content %}
 <style>
@@ -15,7 +15,37 @@
 </style>
 
 <div class="csi-shell">
-  {% if not valid %}
+  <div style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true">
+    <input type="text" id="csi-hp" tabindex="-1" autocomplete="off">
+  </div>
+
+  {% if show_lookup %}
+    <div class="csi-hdr">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#5eead4;font-weight:700;">Customer Satisfaction Survey</div>
+      <h2 style="margin:4px 0;font-size:21px;font-weight:900;color:#fff;">{{ company_name }}</h2>
+      <div style="font-size:13px;opacity:0.92;">Enter your Job Card &amp; Vehicle Registration to rate your recent service.</div>
+    </div>
+    <div class="csi-body">
+      {% if error_msg %}
+        <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;">{{ error_msg }}</div>
+      {% endif %}
+      <div style="margin-bottom:12px;">
+        <label class="csi-lbl">Job Card Reference *</label>
+        <input type="text" id="csi-lk-jc" class="csi-inp" placeholder="e.g. JC-26-00017">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="csi-lbl">Vehicle Registration Number *</label>
+        <input type="text" id="csi-lk-reg" class="csi-inp" placeholder="e.g. AB23YCGP" style="text-transform:uppercase;">
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;">
+        <label class="csi-lbl" style="margin-bottom:4px;">Security Check: <span id="csi-ch-q" style="color:#0f766e;font-weight:900;">{{ challenge_question }}</span> *</label>
+        <input type="number" id="csi-ch-ans" class="csi-inp" placeholder="Enter the answer">
+        <input type="hidden" id="csi-ch-ts" value="{{ challenge_ts }}">
+        <input type="hidden" id="csi-ch-sig" value="{{ challenge_sig }}">
+      </div>
+      <button type="button" id="csi-lk-btn" class="csi-btn">Find My Service Record &rarr;</button>
+    </div>
+  {% elif not valid %}
     <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:22px;border-radius:12px;text-align:center;">
       <h3 style="margin-top:0;">Unable to Load Rating Page</h3>
       <p style="margin-bottom:0;">{{ error_msg }}</p>
@@ -71,6 +101,59 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const refreshCsiChallenge = () => {
+        frappe.call({
+            method: "workshop_dealership.www.service_rating.get_csi_challenge",
+            callback(r) {
+                const c = r.message || {};
+                if (c.question && document.getElementById("csi-ch-q")) {
+                    document.getElementById("csi-ch-q").textContent = c.question;
+                    document.getElementById("csi-ch-ts").value = c.ts;
+                    document.getElementById("csi-ch-sig").value = c.sig;
+                    document.getElementById("csi-ch-ans").value = "";
+                }
+            }
+        });
+    };
+
+    document.getElementById("csi-lk-btn")?.addEventListener("click", function () {
+        const jc = (document.getElementById("csi-lk-jc")?.value || "").trim();
+        const reg = (document.getElementById("csi-lk-reg")?.value || "").trim();
+        const ans = (document.getElementById("csi-ch-ans")?.value || "").trim();
+        if (!jc || !reg) {
+            alert("Please enter both your Job Card Reference and Vehicle Registration Number.");
+            return;
+        }
+        if (!ans) {
+            alert("Please answer the Security Check math question.");
+            return;
+        }
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = "Verifying Service Record...";
+        frappe.call({
+            method: "workshop_dealership.www.service_rating.lookup_csi_job_card",
+            args: {
+                jc_ref: jc,
+                vehicle_reg: reg,
+                honeypot: document.getElementById("csi-hp")?.value || "",
+                challenge_ans: ans,
+                challenge_ts: document.getElementById("csi-ch-ts")?.value || "",
+                challenge_sig: document.getElementById("csi-ch-sig")?.value || ""
+            },
+            callback(r) {
+                if (r.message && r.message.url) {
+                    window.location.href = r.message.url;
+                }
+            },
+            error() {
+                btn.disabled = false;
+                btn.textContent = "Find My Service Record →";
+                refreshCsiChallenge();
+            }
+        });
+    });
+
     let selectedStars = 0;
     const captions = {
         1: "1 / 5 — Very Dissatisfied (Service Manager will follow up)",

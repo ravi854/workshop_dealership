@@ -1,5 +1,7 @@
 import hashlib
 import hmac
+import random
+import time
 import urllib.parse
 import frappe
 from frappe.utils import cint, now_datetime
@@ -9,6 +11,17 @@ no_cache = 1
 def generate_csi_token(jc_name):
     secret = str(frappe.local.conf.get("encryption_key") or "a1its-csi-rating-secret").encode("utf-8")
     return hmac.new(secret, (jc_name or "").encode("utf-8"), hashlib.sha256).hexdigest()[:24]
+
+def _sign_csi_challenge(ts, ans):
+    secret = str(frappe.local.conf.get("encryption_key") or "a1its-csi-rating-secret").encode("utf-8")
+    return hmac.new(secret, f"csi::{int(ts)}::{int(ans)}".encode("utf-8"), hashlib.sha256).hexdigest()[:24]
+
+@frappe.whitelist(allow_guest=True)
+def get_csi_challenge():
+    a = random.randint(2, 9)
+    b = random.randint(1, 8)
+    ts = int(time.time())
+    return {"question": f"What is {a} + {b}?", "ts": ts, "sig": _sign_csi_challenge(ts, a + b)}
 
 @frappe.whitelist()
 def get_csi_rating_link(jc_name):
@@ -37,27 +50,80 @@ def get_csi_rating_link(jc_name):
 
     return {"rating_url": rating_url, "wa_url": wa_url}
 
+@frappe.whitelist(allow_guest=True)
+def lookup_csi_job_card(jc_ref, vehicle_reg="", honeypot="", challenge_ans="", challenge_ts="", challenge_sig=""):
+    if (honeypot or "").strip():
+        frappe.throw("Automated submission blocked.")
+    try:
+        ts_int = int(challenge_ts or 0)
+        ans_int = int(str(challenge_ans or "").strip())
+    except Exception:
+        frappe.throw("Please answer the Security Check math question.")
+    now_ts = int(time.time())
+    if ts_int <= 0 or (now_ts - ts_int) < 3 or (now_ts - ts_int) > 3600:
+        frappe.throw("Security check expired or too fast. Please try again.")
+    if not hmac.compare_digest(str(challenge_sig or "").strip(), _sign_csi_challenge(ts_int, ans_int)):
+        frappe.throw("Incorrect Security Check answer.")
+
+    jc_name = (jc_ref or "").strip()
+    v_reg = (vehicle_reg or "").strip().upper()
+    if not jc_name or not v_reg:
+        frappe.throw("Please enter both your Job Card Reference and Vehicle Registration Number.")
+
+    orig_user = frappe.session.user
+    frappe.set_user("Administrator")
+    try:
+        if not frappe.db.exists("Workshop Job Card", jc_name):
+            frappe.throw("Job Card and Vehicle Registration did not match any service record.")
+
+        jc = frappe.get_doc("Workshop Job Card", jc_name)
+        veh_id = getattr(jc, "vehicle_unit", None) or ""
+        reg_db = (frappe.db.get_value("Vehicle Unit", veh_id, "registration_number") if (veh_id and frappe.db.exists("Vehicle Unit", veh_id)) else veh_id) or ""
+        reg_clean = reg_db.strip().upper()
+        if not reg_clean or (v_reg not in reg_clean and reg_clean not in v_reg):
+            frappe.throw("Job Card and Vehicle Registration did not match any service record.")
+
+        tok = generate_csi_token(jc_name)
+        return {"url": f"/service-rating?jc={urllib.parse.quote(jc_name)}&token={tok}"}
+    finally:
+        frappe.set_user(orig_user)
+
 def get_context(context):
     context.no_cache = 1
     jc_name = (frappe.form_dict.get("jc") or "").strip()
     token = (frappe.form_dict.get("token") or "").strip()
 
     context.valid = False
+    context.show_lookup = False
     context.error_msg = ""
 
+    ch = get_csi_challenge()
+    context.challenge_question = ch["question"]
+    context.challenge_ts = ch["ts"]
+    context.challenge_sig = ch["sig"]
+
+    comp_default = frappe.db.get_single_value("Global Defaults", "default_company") or "Service Centre"
+    context.company_name = frappe.db.get_value("Company", comp_default, "company_name") or comp_default
+
+    if not jc_name and not token:
+        context.show_lookup = True
+        return
+
     if not jc_name or not frappe.db.exists("Workshop Job Card", jc_name):
-        context.error_msg = "Service rating link is invalid or job card was not found."
+        context.show_lookup = True
+        context.error_msg = "Job Card was not found. Enter your Job Card Reference & Vehicle Reg below."
         return
 
     if not hmac.compare_digest(token, generate_csi_token(jc_name)):
-        context.error_msg = "Invalid security token. Please use the exact link sent to your phone."
+        context.show_lookup = True
+        context.error_msg = "Security token expired or invalid. Verify your Job Card Reference & Vehicle Reg below."
         return
 
     orig_user = frappe.session.user
     frappe.set_user("Administrator")
     try:
         jc = frappe.get_doc("Workshop Job Card", jc_name)
-        comp_name = getattr(jc, "company", None) or frappe.db.get_single_value("Global Defaults", "default_company") or "Service Centre"
+        comp_name = getattr(jc, "company", None) or comp_default
         comp = frappe.db.get_value("Company", comp_name, ["company_name", "phone_no"], as_dict=True) or {}
 
         veh_display = getattr(jc, "vehicle_unit", None) or ""
@@ -119,7 +185,6 @@ def submit_csi_rating(jc_name, token, rating, timeliness="On Time & Fixed First 
                  f"Comments: {frappe.utils.escape_html(feedback or 'None')}"
         )
 
-        # Escalate low CSI scores (<= 3 stars) immediately to Service / System Managers
         if stars <= 3:
             cust_lbl = getattr(jc, "customer_name", None) or getattr(jc, "customer", None) or "Customer"
             veh_lbl = getattr(jc, "vehicle_unit", None) or jc_name
