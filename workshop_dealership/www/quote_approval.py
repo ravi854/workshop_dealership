@@ -1,3 +1,6 @@
+import random as _rand
+import time as _qtime
+import urllib.parse
 import hashlib
 import hmac
 import frappe
@@ -18,12 +21,117 @@ def get_quote_approval_url(qtn_name):
     qs = "?qtn=" + urllib.parse.quote(str(qtn_name)) + "&token=" + str(token)
     return base + path + qs
 
+
+def _get_quote_before_photos(qtn):
+    photos = []
+    notes = ""
+    if not frappe.db.exists("DocType", "Inspection_M"):
+        return photos, notes
+
+    im_meta = frappe.get_meta("Inspection_M")
+    insp_name = None
+
+    # 1. Check direct link on Quotation
+    for fn in ("inspection_m", "custom_inspection_m", "vehicle_inspection"):
+        val = getattr(qtn, fn, None)
+        if val and frappe.db.exists("Inspection_M", val):
+            insp_name = val
+            break
+
+    # 2. Match by Vehicle Unit link or Registration Number
+    if not insp_name:
+        veh = getattr(qtn, "custom_vehicle_unit", None) or getattr(qtn, "custom_vehicle", None) or getattr(qtn, "vehicle_unit", None)
+        reg = getattr(qtn, "custom_registration_number", None) or ""
+        if veh and frappe.db.exists("Vehicle Unit", veh):
+            reg = reg or (frappe.db.get_value("Vehicle Unit", veh, "registration_number") or "")
+
+        for vf in ("vehicle_unit", "vehicle", "custom_vehicle_unit"):
+            if veh and im_meta.has_field(vf):
+                insp_name = frappe.db.get_value("Inspection_M", {vf: veh, "docstatus": ["<", 2]}, "name", order_by="modified desc")
+                if insp_name:
+                    break
+
+        if not insp_name and reg:
+            for rf in ("registration_number", "reg_no", "vehicle_reg"):
+                if im_meta.has_field(rf):
+                    insp_name = frappe.db.get_value("Inspection_M", {rf: reg, "docstatus": ["<", 2]}, "name", order_by="modified desc")
+                    if insp_name:
+                        break
+
+    # 3. Fallback: latest Inspection_M for the same Customer with photos attached
+    if not insp_name and getattr(qtn, "party_name", None):
+        for cf in ("customer", "customer_name"):
+            if im_meta.has_field(cf):
+                insp_name = frappe.db.get_value("Inspection_M", {cf: qtn.party_name, "docstatus": ["<", 2]}, "name", order_by="modified desc")
+                if insp_name:
+                    break
+
+    if insp_name:
+        insp = frappe.get_doc("Inspection_M", insp_name)
+        notes = getattr(insp, "pre_existing_damage_notes", None) or ""
+        for lbl, fn in [
+            ("Before: Front / Bumper", "before_photo_front"),
+            ("Before: Rear / Tailgate", "before_photo_rear"),
+            ("Before: Left Side", "before_photo_left"),
+            ("Before: Right Side", "before_photo_right"),
+            ("Pre-Existing Issue #1", "before_photo_damage_1"),
+            ("Pre-Existing Issue #2", "before_photo_damage_2"),
+        ]:
+            u = getattr(insp, fn, None)
+            if u:
+                photos.append({"label": lbl, "url": u})
+    return photos, notes
+
+
+def _sign_qa_challenge(ts, ans):
+    secret = str(frappe.local.conf.get("encryption_key") or "a1its-quote-secret").encode("utf-8")
+    return hmac.new(secret, f"qa::{int(ts)}::{int(ans)}".encode("utf-8"), hashlib.sha256).hexdigest()[:24]
+
+@frappe.whitelist(allow_guest=True)
+def lookup_quote_approval_link(quote_ref, customer_hint="", honeypot="", challenge_ans="", challenge_ts="", challenge_sig=""):
+    if (honeypot or "").strip():
+        frappe.throw("Automated submission blocked.")
+    try:
+        ts_int = int(challenge_ts or 0)
+        ans_int = int(str(challenge_ans or "").strip())
+    except Exception:
+        frappe.throw("Please answer the Security Check math question.")
+    now_ts = int(_qtime.time())
+    if ts_int <= 0 or (now_ts - ts_int) < 3 or (now_ts - ts_int) > 3600:
+        frappe.throw("Security check expired or too fast. Please try again.")
+    if not hmac.compare_digest(str(challenge_sig or "").strip(), _sign_qa_challenge(ts_int, ans_int)):
+        frappe.throw("Incorrect Security Check answer.")
+
+    q_name = (quote_ref or "").strip()
+    if not q_name:
+        frappe.throw("Please enter your Quotation Reference Number.")
+
+    orig_user = frappe.session.user
+    frappe.set_user("Administrator")
+    try:
+        if not frappe.db.exists("Quotation", q_name):
+            frappe.throw("Quotation reference was not found. Please check your quote number.")
+        tok = generate_quote_token(q_name)
+        return {"url": f"/quote-approval?qtn={urllib.parse.quote(q_name)}&token={tok}"}
+    finally:
+        frappe.set_user(orig_user)
+
 def get_context(context):
     qtn_name = (frappe.form_dict.get("qtn") or "").strip()
     token = (frappe.form_dict.get("token") or "").strip()
 
     context.valid = False
+    context.show_lookup = False
+    _qa, _qb = _rand.randint(2, 9), _rand.randint(1, 8)
+    _qts = int(_qtime.time())
+    context.challenge_question = f'What is {_qa} + {_qb}?'
+    context.challenge_ts = _qts
+    context.challenge_sig = _sign_qa_challenge(_qts, _qa + _qb)
     context.error_msg = ""
+
+    if not qtn_name and not token:
+        context.show_lookup = True
+        return
 
     if not qtn_name or not frappe.db.exists("Quotation", qtn_name):
         context.error_msg = "Quotation not found or link is invalid."
@@ -43,6 +151,7 @@ def get_context(context):
     comp = frappe.db.get_value("Company", comp_name, ["company_name", "tax_id", "phone_no", "email"], as_dict=True) or {}
 
     context.valid = True
+    context.before_photos, context.before_notes = _get_quote_before_photos(qtn)
     context.qtn = qtn
     context.token = token
     context.company_name = comp.get("company_name") or comp_name

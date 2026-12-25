@@ -3,7 +3,61 @@
 
 {% block page_content %}
 <div style="max-width:780px;margin:24px auto;padding:0 14px;font-family:system-ui,-apple-system,sans-serif;">
-  {% if not valid %}
+    {% if show_lookup %}
+    <div style="background:#0f2428;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0;">
+      <div style="font-size:11px;text-transform:uppercase;color:#5eead4;font-weight:700;">Online Estimate &amp; Repair Approval</div>
+      <h3 style="margin:4px 0 0 0;font-size:19px;font-weight:800;color:#fff;">View &amp; Approve Your Repair Quotation</h3>
+    </div>
+    <div style="background:#fff;border:1px solid #cbd5e1;border-top:none;padding:20px;border-radius:0 0 12px 12px;box-shadow:0 6px 20px rgba(15,23,42,0.08);">
+      <div style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true"><input type="text" id="qa-hp" tabindex="-1" autocomplete="off"></div>
+      <div class="form-group">
+        <label style="font-weight:700;">Quotation Reference Number *</label>
+        <input type="text" id="qa-lk-ref" class="form-control" placeholder="e.g. SAL-QTN-2026-00015">
+      </div>
+      <div class="form-group" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;">
+        <label style="font-weight:700;margin-bottom:4px;">Security Check: <span style="color:#0f766e;font-weight:900;">{{ challenge_question }}</span> *</label>
+        <input type="number" id="qa-lk-ans" class="form-control" placeholder="Enter the answer">
+        <input type="hidden" id="qa-lk-ts" value="{{ challenge_ts }}">
+        <input type="hidden" id="qa-lk-sig" value="{{ challenge_sig }}">
+      </div>
+      <button type="button" id="qa-lk-btn" class="btn btn-primary" style="width:100%;height:46px;font-weight:800;font-size:15px;">Open Quotation &amp; Inspection Photos &rarr;</button>
+    </div>
+    <script>
+    document.getElementById("qa-lk-btn")?.addEventListener("click", function () {
+        const ref = (document.getElementById("qa-lk-ref")?.value || "").trim();
+        const ans = (document.getElementById("qa-lk-ans")?.value || "").trim();
+        if (!ref || !ans) { alert("Please enter your Quotation Reference and Security Check answer."); return; }
+        const btn = this; btn.disabled = true; btn.textContent = "Loading Quotation...";
+        const body = new URLSearchParams({
+            quote_ref: ref,
+            honeypot: document.getElementById("qa-hp")?.value || "",
+            challenge_ans: ans,
+            challenge_ts: document.getElementById("qa-lk-ts")?.value || "",
+            challenge_sig: document.getElementById("qa-lk-sig")?.value || ""
+        });
+        fetch("/api/method/workshop_dealership.www.quote_approval.lookup_quote_approval_link?" + body.toString(), {
+            method: "GET",
+            headers: { "Accept": "application/json" }
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d && d.message && d.message.url) {
+                window.location.href = d.message.url;
+            } else {
+                let msg = "Quotation not found or Security Check incorrect.";
+                if (d && d._server_messages) {
+                    try { msg = JSON.parse(JSON.parse(d._server_messages)[0]).message || msg; } catch (e) {}
+                } else if (d && d.exception) {
+                    msg = d.exception;
+                }
+                alert(msg);
+                btn.disabled = false; btn.textContent = "Open Quotation & Inspection Photos →";
+            }
+        })
+        .catch(() => { btn.disabled = false; btn.textContent = "Open Quotation & Inspection Photos →"; });
+    });
+    </script>
+  {% elif not valid %}
     <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:20px;border-radius:10px;text-align:center;">
       <h3 style="margin-top:0;">Unable to Load Quotation</h3>
       <p style="margin-bottom:0;">{{ error_msg }}</p>
@@ -99,7 +153,24 @@
           </div>
         {% else %}
           <div style="border-top:1px solid #e2e8f0;padding-top:18px;">
-            <h4 style="margin:0 0 10px 0;color:#0f172a;">Authorize or Decline This Estimate</h4>
+                  {% if before_photos or before_notes %}
+        <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:14px;margin:16px 0;">
+          <div style="font-size:12px;font-weight:800;color:#0f2428;text-transform:uppercase;margin-bottom:6px;">Before-Admission Vehicle Condition &amp; Inspection Photos</div>
+          {% if before_notes %}<div style="font-size:13px;color:#334155;margin-bottom:10px;"><b>Check-In Notes:</b> {{ before_notes }}</div>{% endif %}
+          {% if before_photos %}
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+            {% for p in before_photos %}
+            <a href="{{ p.url }}" target="_blank" style="display:block;border:1px solid #cbd5e1;border-radius:8px;padding:5px;background:#fff;text-decoration:none;text-align:center;">
+              <img src="{{ p.url }}" style="width:100%;height:125px;object-fit:cover;border-radius:6px;">
+              <div style="font-size:11px;font-weight:700;color:#0f766e;margin-top:4px;">{{ p.label }}</div>
+            </a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+<h4 style="margin:0 0 10px 0;color:#0f172a;">Authorize or Decline This Estimate</h4>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
               <div>
                 <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Your Full Name *</label>
@@ -121,7 +192,10 @@
               </div>
             </div>
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
-              <button type="button" onclick="sendDecision('Approved')" style="background:#16a34a;color:#ffffff;border:none;padding:11px 22px;border-radius:7px;font-weight:700;font-size:14px;cursor:pointer;">
+                    
+        </div>
+      {% endif %}
+<button type="button" onclick="sendDecision('Approved')" style="background:#16a34a;color:#ffffff;border:none;padding:11px 22px;border-radius:7px;font-weight:700;font-size:14px;cursor:pointer;">
                 ✅ Approve Quotation (R {{ "{:,.2f}".format(qtn.grand_total) }})
               </button>
               <button type="button" onclick="sendDecision('Declined')" style="background:#dc2626;color:#ffffff;border:none;padding:11px 18px;border-radius:7px;font-weight:700;font-size:14px;cursor:pointer;">
@@ -132,7 +206,6 @@
         {% endif %}
       </div>
     </div>
-  {% endif %}
 </div>
 
 <script>

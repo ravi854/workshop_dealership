@@ -3,6 +3,11 @@ from frappe.model.document import Document
 from frappe.utils import flt, today, cint
 
 class WorkshopJobCard(Document):
+    def before_insert(self):
+        if hasattr(self, "job_number"):
+            if not self.job_number or frappe.db.exists("Workshop Job Card", {"job_number": self.job_number}):
+                self.job_number = self.name
+
     def validate(self):
         for p in getattr(self, "parts", []) or []:
             if not p.item_code:

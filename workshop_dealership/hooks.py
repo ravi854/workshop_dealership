@@ -401,3 +401,10 @@ website_route_rules = [
     {"from_route": "/service-rating", "to_route": "service_rating"},
     {"from_route": "/quote-approval", "to_route": "quote_approval"},
 ]
+
+
+jinja = {
+    "methods": [
+        "workshop_dealership.evidence.get_inspection_out_before_after",
+    ]
+}
