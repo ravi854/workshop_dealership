@@ -25,6 +25,8 @@ def get_inspection_out_before_after(doc):
         inc_doc = frappe.get_doc("Inspection_M", inc_name)
         before_notes = inc_doc.get("pre_existing_damage_notes") or ""
         for lbl, fn in [
+            ("AI Marked Damage #1", "ai_annotated_photo_1"),
+            ("AI Marked Damage #2", "ai_annotated_photo_2"),
             ("Before: Front / Bumper", "before_photo_front"),
             ("Before: Rear / Tailgate", "before_photo_rear"),
             ("Before: Left Side", "before_photo_left"),
