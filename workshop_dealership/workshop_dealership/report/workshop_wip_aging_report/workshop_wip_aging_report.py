@@ -8,6 +8,8 @@ def execute(filters=None):
         {"label": "Vehicle Reg", "fieldname": "reg_no", "fieldtype": "Data", "width": 115},
         {"label": "Make / Model", "fieldname": "car_label", "fieldtype": "Data", "width": 150},
         {"label": "Customer", "fieldname": "customer_name", "fieldtype": "Data", "width": 160},
+        {"label": "Service Bay", "fieldname": "bay_number", "fieldtype": "Data", "width": 110},
+        {"label": "Technician", "fieldname": "technician", "fieldtype": "Data", "width": 145},
         {"label": "Status", "fieldname": "status", "fieldtype": "Data", "width": 120},
         {"label": "Check-In Date", "fieldname": "checkin_date", "fieldtype": "Date", "width": 105},
         {"label": "Days Open", "fieldname": "days_open", "fieldtype": "Int", "width": 95},
@@ -26,6 +28,20 @@ def execute(filters=None):
         conditions.append("jc.job_type = %(job_type)s")
         params["job_type"] = filters["job_type"]
 
+    meta = frappe.get_meta("Workshop Job Card")
+    tech_col = next((c for c in ("technician", "assigned_technician") if meta.has_field(c)), None)
+    has_bay = meta.has_field("bay_number")
+
+    if filters.get("technician") and tech_col:
+        conditions.append(f"COALESCE(jc.{tech_col}, '') LIKE %(technician)s")
+        params["technician"] = f"%{filters['technician'].strip()}%"
+    if filters.get("bay_number") and has_bay:
+        conditions.append("COALESCE(jc.bay_number, '') LIKE %(bay_number)s")
+        params["bay_number"] = f"%{filters['bay_number'].strip()}%"
+
+    bay_sql = "COALESCE(NULLIF(jc.bay_number, ''), '-')" if has_bay else "'-'"
+    tech_sql = f"COALESCE(NULLIF(jc.{tech_col}, ''), '-')" if tech_col else "'-'"
+
     jobs = frappe.db.sql(f"""
         SELECT
             jc.name,
@@ -35,6 +51,8 @@ def execute(filters=None):
             v.make,
             v.model,
             c.customer_name,
+            {bay_sql} AS bay_number,
+            {tech_sql} AS technician,
             jc.status,
             IFNULL(jc.total_clocked_hours, 0) AS clocked_hours,
             IFNULL(jc.grand_total, 0) AS grand_total
@@ -64,6 +82,8 @@ def execute(filters=None):
             "reg_no": j.registration_number or j.vehicle or "-",
             "car_label": " ".join(filter(None, [j.make, j.model])) or "-",
             "customer_name": j.customer_name or "Internal Stock",
+            "bay_number": j.bay_number,
+            "technician": j.technician,
             "status": j.status,
             "checkin_date": j.checkin_date,
             "days_open": days,
