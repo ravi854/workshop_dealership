@@ -138,7 +138,7 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
 
         $root.html(`
             <div class="wf-tabs" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px;">
-                ${["Active", "Check-In", "Waiting Quote Approval", "In Progress", "Waiting Parts", "Ready"].map((st) => `
+                ${["Active", "Check-In", "Waiting Quote Approval", "In Progress", "Waiting Parts", "Quality Control", "Ready"].map((st) => `
                     <button class="btn btn-sm ${page.current_filter === st ? "btn-primary" : "btn-default"} wf-tab"
                             data-status="${st}" style="height:36px;font-weight:700;white-space:nowrap;">
                         ${st === "Active" ? "All Open" : st}
