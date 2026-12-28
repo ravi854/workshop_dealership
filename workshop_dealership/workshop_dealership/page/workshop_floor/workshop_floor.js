@@ -386,18 +386,20 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                                 ${bay_val ? `<span class="badge" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;font-weight:700;">Bay: ${frappe.utils.escape_html(bay_val)}</span>` : ""}
                                 ${tech_val ? `<span class="badge" style="background:#f3e8ff;color:#6b21a8;border:1px solid #e9d5ff;font-weight:700;">Tech: ${frappe.utils.escape_html(tech_val)}</span>` : ""}
                             </div>` : ""}
-                            <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:${j.active_timer_start ? "#ecfdf5" : "#f8fafc"};border:1px solid ${j.active_timer_start ? "#6ee7b7" : "#e2e8f0"};display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <div style="font-size:12px;font-weight:700;color:${j.active_timer_start ? "#065f46" : "#475569"};">
+                            <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:${j.active_timer_start ? "#ecfdf5" : (j.timer_status === "Paused" ? "#fffbeb" : "#f8fafc")};border:1px solid ${j.active_timer_start ? "#6ee7b7" : (j.timer_status === "Paused" ? "#fcd34d" : "#e2e8f0")};display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <div style="font-size:12px;font-weight:700;color:${j.active_timer_start ? "#065f46" : (j.timer_status === "Paused" ? "#92400e" : "#475569")};">
                                     ${j.active_timer_start
                                         ? `<span>&#9201; LIVE: <b class="wf-live-clock" data-start="${frappe.utils.escape_html(j.active_timer_start)}" style="font-family:monospace;font-size:13.5px;color:#047857;">00:00:00</b></span>`
-                                        : `<span>&#9201; Clocked: <b>${j.total_clocked_hours || 0} hrs</b></span>`
+                                        : (j.timer_status === "Paused"
+                                            ? `<span>&#10074;&#10074; PAUSED${j.pause_reason ? ` (${frappe.utils.escape_html(j.pause_reason)})` : ""} &bull; Clocked: <b>${j.total_clocked_hours || 0} hrs</b></span>`
+                                            : `<span>&#9201; Clocked: <b>${j.total_clocked_hours || 0} hrs</b></span>`)
                                     }
                                 </div>
                                 <div style="display:flex;gap:6px;">
                                     ${j.active_timer_start
                                         ? `<button class="btn btn-xs btn-warning wf-card-pause" data-jc="${j.name}" style="height:30px;font-weight:700;padding:0 10px;">&#10074;&#10074; Pause</button>
                                            <button class="btn btn-xs btn-success wf-card-stop" data-jc="${j.name}" style="height:30px;font-weight:700;padding:0 10px;">&#10003; Done</button>`
-                                        : `<button class="btn btn-xs btn-success wf-card-start" data-jc="${j.name}" style="height:30px;font-weight:700;padding:0 12px;">&#9654; Start Work</button>`
+                                        : `<button class="btn btn-xs btn-success wf-card-start" data-jc="${j.name}" style="height:30px;font-weight:700;padding:0 12px;">&#9654; ${j.timer_status === "Paused" ? "Resume Work" : "Start Work"}</button>`
                                     }
                                 </div>
                             </div>

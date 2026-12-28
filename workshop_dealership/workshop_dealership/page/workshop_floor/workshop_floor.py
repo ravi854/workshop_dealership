@@ -97,6 +97,19 @@ def get_mobile_jobs(status_filter="Active"):
             if open_log:
                 active_start = open_log
         j["active_timer_start"] = str(active_start) if active_start else ""
+        j["timer_status"] = (j.get("timer_status") or ("Running" if active_start else "")).strip()
+        j["pause_reason"] = ""
+        if not active_start and frappe.db.exists("DocType", "Job Card Time Log"):
+            last_log = frappe.db.get_value(
+                "Job Card Time Log",
+                {"parent": j.name},
+                ["status", "notes"],
+                order_by="idx desc",
+                as_dict=True,
+            )
+            if last_log and (last_log.get("status") == "Paused" or j["timer_status"] == "Paused"):
+                j["timer_status"] = "Paused"
+                j["pause_reason"] = (last_log.get("notes") or "").strip()
 
     return jobs
 
