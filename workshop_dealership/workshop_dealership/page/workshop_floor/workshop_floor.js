@@ -137,11 +137,14 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
         page.set_primary_action(__("+ New Job"), () => open_mobile_new_job());
 
         $root.html(`
-            <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                 <input type="text" class="form-control wf-search" value="${frappe.utils.escape_html(page.current_search || "")}"
                        placeholder="Search Reg No, Make/Model, Job Card (JC-...), or Customer..."
-                       style="height:40px;font-size:14px;border-radius:9px;">
-                <button type="button" class="btn btn-default wf-clear-search" style="height:40px;font-weight:700;display:${page.current_search ? "inline-block" : "none"};">Clear</button>
+                       style="flex:2;min-width:210px;height:40px;font-size:14px;border-radius:9px;">
+                <select class="form-control wf-bay-tech" style="flex:1;min-width:155px;height:40px;font-size:13.5px;border-radius:9px;">
+                    <option value="">All Bays / Techs</option>
+                </select>
+                <button type="button" class="btn btn-default wf-clear-search" style="height:40px;font-weight:700;display:${(page.current_search || page.current_bay_tech) ? "inline-block" : "none"};">Clear</button>
             </div>
             <div class="wf-tabs" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px;">
                 ${["Active", "Check-In", "Waiting Quote Approval", "In Progress", "Waiting Parts", "Quality Control", "Ready"].map((st) => `
@@ -156,17 +159,22 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
 
         const apply_floor_search = () => {
             const q = (page.current_search || "").trim().toLowerCase();
-            $root.find(".wf-clear-search").toggle(Boolean(q));
+            const bt = (page.current_bay_tech || "").trim();
+            $root.find(".wf-clear-search").toggle(Boolean(q || bt));
             let visible = 0;
             $root.find(".wf-job-card").each(function () {
                 const hay = ($(this).attr("data-search") || "").toLowerCase();
-                const match = !q || hay.includes(q);
+                const bay = ($(this).attr("data-bay") || "").trim();
+                const tech = ($(this).attr("data-tech") || "").trim();
+                const match_q = !q || hay.includes(q);
+                const match_bt = !bt || (bt.startsWith("bay:") ? bay === bt.slice(4) : tech === bt.slice(5));
+                const match = match_q && match_bt;
                 $(this).toggle(match);
                 if (match) visible++;
             });
             $root.find(".wf-no-match").remove();
-            if (q && visible === 0 && $root.find(".wf-job-card").length > 0) {
-                $root.find(".wf-list").append(`<div class="wf-no-match text-center text-muted" style="padding:30px;">No vehicles matched "${frappe.utils.escape_html(page.current_search)}".</div>`);
+            if ((q || bt) && visible === 0 && $root.find(".wf-job-card").length > 0) {
+                $root.find(".wf-list").append(`<div class="wf-no-match text-center text-muted" style="padding:30px;">No vehicles matched the current filter.</div>`);
             }
         };
 
@@ -175,9 +183,16 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
             apply_floor_search();
         });
 
+        $root.off("change", ".wf-bay-tech").on("change", ".wf-bay-tech", function () {
+            page.current_bay_tech = $(this).val() || "";
+            apply_floor_search();
+        });
+
         $root.off("click", ".wf-clear-search").on("click", ".wf-clear-search", function () {
             page.current_search = "";
-            $root.find(".wf-search").val("").focus();
+            page.current_bay_tech = "";
+            $root.find(".wf-search").val("");
+            $root.find(".wf-bay-tech").val("");
             apply_floor_search();
         });
 
@@ -214,9 +229,11 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                         ? `<span class="badge" style="background:#fef3c7;color:#92400e;">${j.unissued_count} To Pick</span>`
                         : `<span class="badge" style="background:#dcfce7;color:#166534;">Parts Ready (${j.total_parts})</span>`;
 
-                    const search_blob = frappe.utils.escape_html([j.reg_no, j.car_label, j.name, j.customer_name, j.job_type].filter(Boolean).join(" "));
+                    const tech_val = (j.technician || j.assigned_technician || "").trim();
+                    const bay_val = (j.bay_number && j.bay_number !== "-") ? String(j.bay_number).trim() : "";
+                    const search_blob = frappe.utils.escape_html([j.reg_no, j.car_label, j.name, j.customer_name, j.job_type, bay_val, tech_val].filter(Boolean).join(" "));
                     return `
-                        <div class="wf-job-card" data-search="${search_blob}" style="background:var(--fg-color);border:1px solid var(--border-color);border-left:5px solid ${color};border-radius:10px;padding:14px;margin-bottom:12px;">
+                        <div class="wf-job-card" data-search="${search_blob}" data-bay="${frappe.utils.escape_html(bay_val)}" data-tech="${frappe.utils.escape_html(tech_val)}" style="background:var(--fg-color);border:1px solid var(--border-color);border-left:5px solid ${color};border-radius:10px;padding:14px;margin-bottom:12px;">
                             <div style="display:flex;justify-content:space-between;align-items:flex-start;">
                                 <div>
                                     <div style="font-size:18px;font-weight:800;">${frappe.utils.escape_html(j.reg_no)}</div>
@@ -236,6 +253,23 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                     `;
                 }).join("");
                 $root.find(".wf-list").html(html);
+
+                const bays = [...new Set(jobs.map((j) => (j.bay_number && j.bay_number !== "-") ? String(j.bay_number).trim() : "").filter(Boolean))].sort();
+                const techs = [...new Set(jobs.map((j) => (j.technician || j.assigned_technician || "").trim()).filter(Boolean))].sort();
+                let opts = `<option value="">All Bays / Techs</option>`;
+                if (bays.length) {
+                    opts += `<optgroup label="Service Bays">` + bays.map((b) => `<option value="bay:${frappe.utils.escape_html(b)}">Bay: ${frappe.utils.escape_html(b)}</option>`).join("") + `</optgroup>`;
+                }
+                if (techs.length) {
+                    opts += `<optgroup label="Technicians">` + techs.map((t) => `<option value="tech:${frappe.utils.escape_html(t)}">Tech: ${frappe.utils.escape_html(t)}</option>`).join("") + `</optgroup>`;
+                }
+                const $sel = $root.find(".wf-bay-tech").html(opts);
+                if (page.current_bay_tech && $sel.find(`option[value="${CSS.escape(page.current_bay_tech)}"]`).length) {
+                    $sel.val(page.current_bay_tech);
+                } else {
+                    page.current_bay_tech = "";
+                }
+
                 apply_floor_search();
             }
         });
