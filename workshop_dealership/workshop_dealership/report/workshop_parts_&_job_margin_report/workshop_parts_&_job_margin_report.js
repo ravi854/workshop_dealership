@@ -63,12 +63,7 @@ frappe.query_reports["Workshop Parts & Job Margin Report"] = {
     },
     onload(report) {
         report.chart_collapsed = false;
-        const run = () => frappe.query_reports["Workshop Parts & Job Margin Report"]._ensureChartToggle(report);
-        if (report.page && report.page.main && report.page.main[0]) {
-            const obs = new MutationObserver(() => run());
-            obs.observe(report.page.main[0], { childList: true, subtree: true });
-        }
-        setTimeout(run, 150);
+        setTimeout(() => frappe.query_reports["Workshop Parts & Job Margin Report"]._ensureChartToggle(report), 200);
     },
     after_datatable_render() {
         if (frappe.query_report) {
