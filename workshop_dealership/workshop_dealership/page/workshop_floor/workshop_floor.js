@@ -141,7 +141,7 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                 ${["Active", "Check-In", "Waiting Quote Approval", "In Progress", "Waiting Parts", "Quality Control", "Ready"].map((st) => `
                     <button class="btn btn-sm ${page.current_filter === st ? "btn-primary" : "btn-default"} wf-tab"
                             data-status="${st}" style="height:36px;font-weight:700;white-space:nowrap;">
-                        ${st === "Active" ? "All Open" : st}
+                        ${st === "Active" ? "All Open" : st} <span class="wf-tab-cnt" data-cnt-for="${st}" style="opacity:0.85;"></span>
                     </button>
                 `).join("")}
             </div>
@@ -153,6 +153,17 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
             if (page.current_filter === next_status) return;
             page.current_filter = next_status;
             render_list_view();
+        });
+
+        frappe.call({
+            method: "workshop_dealership.workshop_dealership.page.workshop_floor.workshop_floor.get_mobile_status_counts",
+            callback(rc) {
+                const counts = rc.message || {};
+                $root.find(".wf-tab-cnt").each(function () {
+                    const st = $(this).attr("data-cnt-for");
+                    $(this).text(`(${counts[st] || 0})`);
+                });
+            }
         });
 
         frappe.call({

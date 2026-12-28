@@ -6,6 +6,18 @@ from workshop_dealership.workshop_dealership.doctype.workshop_job_card.workshop_
 )
 
 @frappe.whitelist()
+def get_mobile_status_counts():
+    rows = frappe.db.sql("""
+        SELECT COALESCE(status, 'Check-In') AS status, COUNT(*) AS cnt
+        FROM `tabWorkshop Job Card`
+        WHERE docstatus = 0 AND COALESCE(status, '') != 'Invoiced'
+        GROUP BY COALESCE(status, 'Check-In')
+    """, as_dict=True)
+    counts = {r["status"]: int(r["cnt"]) for r in rows}
+    counts["Active"] = sum(counts.values())
+    return counts
+
+@frappe.whitelist()
 def get_mobile_jobs(status_filter="Active"):
     filters = {"docstatus": 0}
     if status_filter and status_filter != "Active":
