@@ -122,4 +122,17 @@ def execute(filters=None):
             "margin_pct": round(margin, 1),
         })
 
-    return columns, data
+    tot_cost = round(sum(flt(r["total_cost"]) for r in data), 2)
+    tot_sell = round(sum(flt(r["total_sell"]) for r in data), 2)
+    tot_gp = round(sum(flt(r["gross_profit"]) for r in data), 2)
+    overall_margin = round((tot_gp / tot_sell * 100.0), 1) if tot_sell > 0 else 0.0
+
+    summary = [
+        {"value": len(data), "label": "Jobs Analyzed", "datatype": "Int", "indicator": "Blue"},
+        {"value": tot_cost, "label": "Total Cost", "datatype": "Currency", "indicator": "Orange"},
+        {"value": tot_sell, "label": "Total Sell (Excl.)", "datatype": "Currency", "indicator": "Teal"},
+        {"value": tot_gp, "label": "Total Gross Profit", "datatype": "Currency", "indicator": "Green" if tot_gp >= 0 else "Red"},
+        {"value": overall_margin, "label": "Overall Margin %", "datatype": "Percent", "indicator": "Green" if overall_margin >= 25 else "Orange"},
+    ]
+
+    return columns, data, None, None, summary
