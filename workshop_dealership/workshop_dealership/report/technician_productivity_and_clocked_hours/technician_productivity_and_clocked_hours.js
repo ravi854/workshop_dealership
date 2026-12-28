@@ -19,6 +19,11 @@ frappe.query_reports["Technician Productivity and Clocked Hours"] = {
             label: __("Technician"),
             fieldtype: "Data",
         },
+        {
+            fieldname: "bay_number",
+            label: __("Service Bay"),
+            fieldtype: "Data",
+        },
     ],
     formatter(value, row, column, data, default_formatter) {
         value = default_formatter(value, row, column, data);

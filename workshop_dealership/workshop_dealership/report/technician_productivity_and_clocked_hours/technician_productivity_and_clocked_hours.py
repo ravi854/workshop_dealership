@@ -6,15 +6,17 @@ def execute(filters=None):
     from_date = filters.get("from_date")
     to_date = filters.get("to_date")
     tech_filter = (filters.get("technician") or "").strip()
+    bay_filter = (filters.get("bay_number") or "").strip()
 
     columns = [
-        {"label": "Technician", "fieldname": "technician", "fieldtype": "Data", "width": 195},
-        {"label": "Total Jobs", "fieldname": "total_jobs", "fieldtype": "Int", "width": 100},
-        {"label": "Completed / Ready", "fieldname": "completed_jobs", "fieldtype": "Int", "width": 140},
-        {"label": "Active / Open", "fieldname": "open_jobs", "fieldtype": "Int", "width": 115},
-        {"label": "Clocked Hours", "fieldname": "clocked_hours", "fieldtype": "Float", "precision": 2, "width": 125},
-        {"label": "Billed Labour Hours", "fieldname": "billed_hours", "fieldtype": "Float", "precision": 2, "width": 145},
-        {"label": "Efficiency %", "fieldname": "efficiency_pct", "fieldtype": "Float", "precision": 1, "width": 120},
+        {"label": "Technician", "fieldname": "technician", "fieldtype": "Data", "width": 185},
+        {"label": "Service Bay(s)", "fieldname": "bays", "fieldtype": "Data", "width": 135},
+        {"label": "Total Jobs", "fieldname": "total_jobs", "fieldtype": "Int", "width": 95},
+        {"label": "Completed / Ready", "fieldname": "completed_jobs", "fieldtype": "Int", "width": 135},
+        {"label": "Active / Open", "fieldname": "open_jobs", "fieldtype": "Int", "width": 110},
+        {"label": "Clocked Hours", "fieldname": "clocked_hours", "fieldtype": "Float", "precision": 2, "width": 120},
+        {"label": "Billed Labour Hours", "fieldname": "billed_hours", "fieldtype": "Float", "precision": 2, "width": 140},
+        {"label": "Efficiency %", "fieldname": "efficiency_pct", "fieldtype": "Float", "precision": 1, "width": 115},
     ]
 
     if not frappe.db.exists("DocType", "Workshop Job Card"):
@@ -22,6 +24,7 @@ def execute(filters=None):
 
     meta = frappe.get_meta("Workshop Job Card")
     tech_col = next((c for c in ("technician", "assigned_technician") if meta.has_field(c)), None)
+    has_bay = meta.has_field("bay_number")
     has_clocked = meta.has_field("total_clocked_hours")
 
     conditions = ["jc.docstatus < 2"]
@@ -38,6 +41,11 @@ def execute(filters=None):
         conditions.append(f"COALESCE(jc.{tech_col}, '') LIKE %s")
         params.append(f"%{tech_filter}%")
 
+    bay_expr = "COALESCE(NULLIF(jc.bay_number, ''), '')" if has_bay else "''"
+    if bay_filter and has_bay:
+        conditions.append("COALESCE(jc.bay_number, '') LIKE %s")
+        params.append(f"%{bay_filter}%")
+
     clocked_expr = "COALESCE(jc.total_clocked_hours, 0)" if has_clocked else "0"
     where_sql = " AND ".join(conditions)
 
@@ -45,13 +53,13 @@ def execute(filters=None):
         SELECT
             jc.name,
             {tech_expr} AS technician,
+            {bay_expr} AS bay_number,
             COALESCE(jc.status, 'Check-In') AS status,
             {clocked_expr} AS clocked_hours
         FROM `tabWorkshop Job Card` jc
         WHERE {where_sql}
     """, tuple(params), as_dict=True)
 
-    # Aggregate time-log hours per technician if Job Card Time Log has technician/hours columns
     log_hours_by_jc = {}
     if frappe.db.exists("DocType", "Job Card Time Log") and job_rows:
         tl_meta = frappe.get_meta("Job Card Time Log")
@@ -66,7 +74,6 @@ def execute(filters=None):
             """, (tuple(jc_names),), as_dict=True)
             log_hours_by_jc = {r.parent: flt(r.total_hrs) for r in tl_rows}
 
-    # Aggregate billed labour hours per Job Card if Job Card Labour / Service child table exists
     billed_by_jc = {}
     for child_dt in ("Job Card Labour", "Job Card Service", "Workshop Job Card Labour"):
         if frappe.db.exists("DocType", child_dt) and job_rows:
@@ -88,6 +95,8 @@ def execute(filters=None):
         tech = r.technician
         rec = summary_map.setdefault(tech, {
             "technician": tech,
+            "_bays": set(),
+            "bays": "-",
             "total_jobs": 0,
             "completed_jobs": 0,
             "open_jobs": 0,
@@ -95,6 +104,8 @@ def execute(filters=None):
             "billed_hours": 0.0,
             "efficiency_pct": 0.0,
         })
+        if r.bay_number:
+            rec["_bays"].add(str(r.bay_number).strip())
         rec["total_jobs"] += 1
         if r.status in ("Ready", "Invoiced", "Completed"):
             rec["completed_jobs"] += 1
@@ -108,6 +119,8 @@ def execute(filters=None):
 
     rows = []
     for rec in summary_map.values():
+        bays_sorted = sorted(rec.pop("_bays"))
+        rec["bays"] = ", ".join(bays_sorted) if bays_sorted else "-"
         rec["clocked_hours"] = round(rec["clocked_hours"], 2)
         rec["billed_hours"] = round(rec["billed_hours"], 2)
         if rec["clocked_hours"] > 0 and rec["billed_hours"] > 0:
