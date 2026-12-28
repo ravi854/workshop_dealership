@@ -135,4 +135,18 @@ def execute(filters=None):
         {"value": overall_margin, "label": "Overall Margin %", "datatype": "Percent", "indicator": "Green" if overall_margin >= 25 else "Orange"},
     ]
 
-    return columns, data, None, None, summary
+    top_rows = data[:12]
+    chart = {
+        "data": {
+            "labels": [f"{r['reg_no']} ({r['name']})" for r in top_rows],
+            "datasets": [
+                {"name": "Total Sell (Excl.)", "values": [r["total_sell"] for r in top_rows]},
+                {"name": "Total Cost", "values": [r["total_cost"] for r in top_rows]},
+                {"name": "Gross Profit (R)", "values": [r["gross_profit"] for r in top_rows]},
+            ],
+        },
+        "type": "bar",
+        "colors": ["#0f766e", "#f59e0b", "#16a34a"],
+    }
+
+    return columns, data, None, chart, summary
