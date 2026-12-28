@@ -25,6 +25,16 @@ frappe.query_reports["Workshop Parts & Job Margin Report"] = {
             label: __("Job Type"),
             fieldtype: "Select",
             options: ["", "Customer Service / Repair", "Insurance / Panel Claim", "Dealership Vehicle Recon", "Warranty"]
+        },
+        {
+            fieldname: "technician",
+            label: __("Technician"),
+            fieldtype: "Data"
+        },
+        {
+            fieldname: "bay_number",
+            label: __("Service Bay"),
+            fieldtype: "Data"
         }
     ]
 };

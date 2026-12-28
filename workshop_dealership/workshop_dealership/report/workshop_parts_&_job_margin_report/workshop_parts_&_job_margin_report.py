@@ -8,6 +8,8 @@ def execute(filters=None):
         {"label": "Date", "fieldname": "creation_date", "fieldtype": "Date", "width": 100},
         {"label": "Vehicle Reg", "fieldname": "reg_no", "fieldtype": "Data", "width": 115},
         {"label": "Customer", "fieldname": "customer_name", "fieldtype": "Data", "width": 160},
+        {"label": "Service Bay", "fieldname": "bay_number", "fieldtype": "Data", "width": 110},
+        {"label": "Technician", "fieldname": "technician", "fieldtype": "Data", "width": 145},
         {"label": "Status", "fieldname": "status", "fieldtype": "Data", "width": 115},
         {"label": "Parts Cost", "fieldname": "parts_cost", "fieldtype": "Currency", "width": 115},
         {"label": "Parts Sell", "fieldname": "parts_sell", "fieldtype": "Currency", "width": 115},
@@ -35,6 +37,20 @@ def execute(filters=None):
         conditions.append("jc.job_type = %(job_type)s")
         params["job_type"] = filters["job_type"]
 
+    meta = frappe.get_meta("Workshop Job Card")
+    tech_col = next((c for c in ("technician", "assigned_technician") if meta.has_field(c)), None)
+    has_bay = meta.has_field("bay_number")
+
+    if filters.get("technician") and tech_col:
+        conditions.append(f"COALESCE(jc.{tech_col}, '') LIKE %(technician)s")
+        params["technician"] = f"%{filters['technician'].strip()}%"
+    if filters.get("bay_number") and has_bay:
+        conditions.append("COALESCE(jc.bay_number, '') LIKE %(bay_number)s")
+        params["bay_number"] = f"%{filters['bay_number'].strip()}%"
+
+    bay_sql = "COALESCE(NULLIF(jc.bay_number, ''), '-')" if has_bay else "'-'"
+    tech_sql = f"COALESCE(NULLIF(jc.{tech_col}, ''), '-')" if tech_col else "'-'"
+
     jobs = frappe.db.sql(f"""
         SELECT
             jc.name,
@@ -42,6 +58,8 @@ def execute(filters=None):
             jc.vehicle,
             v.registration_number,
             c.customer_name,
+            {bay_sql} AS bay_number,
+            {tech_sql} AS technician,
             jc.status,
             IFNULL(jc.sundries_percent, 0) AS sundries_percent
         FROM `tabWorkshop Job Card` jc
@@ -90,6 +108,8 @@ def execute(filters=None):
             "creation_date": j.creation_date,
             "reg_no": j.registration_number or j.vehicle or "-",
             "customer_name": j.customer_name or "Internal Stock",
+            "bay_number": j.bay_number,
+            "technician": j.technician,
             "status": j.status,
             "parts_cost": round(p_cost, 2),
             "parts_sell": round(p_sell, 2),
