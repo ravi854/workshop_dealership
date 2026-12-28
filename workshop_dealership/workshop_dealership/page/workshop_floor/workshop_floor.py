@@ -6,6 +6,41 @@ from workshop_dealership.workshop_dealership.doctype.workshop_job_card.workshop_
 )
 
 @frappe.whitelist()
+def get_bay_tech_meta():
+    meta = frappe.get_meta("Workshop Job Card")
+    bay_df = meta.get_field("bay_number")
+    tech_df = meta.get_field("technician") or meta.get_field("assigned_technician")
+    return {
+        "has_bay": bool(bay_df),
+        "bay_fieldtype": bay_df.fieldtype if bay_df else "Data",
+        "bay_options": bay_df.options if bay_df else "",
+        "tech_fieldname": tech_df.fieldname if tech_df else "",
+        "tech_fieldtype": tech_df.fieldtype if tech_df else "Data",
+        "tech_options": tech_df.options if tech_df else "",
+    }
+
+@frappe.whitelist()
+def assign_mobile_bay_tech(job_card_name, bay_number="", technician=""):
+    if not job_card_name or not frappe.db.exists("Workshop Job Card", job_card_name):
+        frappe.throw("Workshop Job Card not found.")
+
+    jc = frappe.get_doc("Workshop Job Card", job_card_name)
+    meta = frappe.get_meta("Workshop Job Card")
+
+    if meta.has_field("bay_number"):
+        jc.bay_number = (bay_number or "").strip() or None
+
+    tech_val = (technician or "").strip() or None
+    if meta.has_field("technician"):
+        jc.technician = tech_val
+    elif meta.has_field("assigned_technician"):
+        jc.assigned_technician = tech_val
+
+    jc.save(ignore_permissions=True)
+    frappe.db.commit()
+    return {"ok": 1}
+
+@frappe.whitelist()
 def get_mobile_status_counts():
     rows = frappe.db.sql("""
         SELECT COALESCE(status, 'Check-In') AS status, COUNT(*) AS cnt

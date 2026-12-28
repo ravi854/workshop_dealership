@@ -196,6 +196,67 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
             apply_floor_search();
         });
 
+        $root.off("click", ".wf-assign-bt").on("click", ".wf-assign-bt", function () {
+            const jc_name = $(this).attr("data-jc");
+            const reg_no = $(this).attr("data-reg") || jc_name;
+            const cur_bay = $(this).attr("data-bay") || "";
+            const cur_tech = $(this).attr("data-tech") || "";
+
+            frappe.call({
+                method: "workshop_dealership.workshop_dealership.page.workshop_floor.workshop_floor.get_bay_tech_meta",
+                callback(rm) {
+                    const m = rm.message || {};
+                    const fields = [];
+                    if (m.has_bay) {
+                        const bf = {
+                            label: __("Service Bay"),
+                            fieldname: "bay_number",
+                            fieldtype: ["Link", "Select", "Data"].includes(m.bay_fieldtype) ? m.bay_fieldtype : "Data",
+                            default: cur_bay,
+                        };
+                        if (m.bay_options) bf.options = m.bay_options;
+                        fields.push(bf);
+                    }
+                    if (m.tech_fieldname) {
+                        const tf = {
+                            label: __("Assigned Technician"),
+                            fieldname: "technician",
+                            fieldtype: ["Link", "Select", "Data"].includes(m.tech_fieldtype) ? m.tech_fieldtype : "Data",
+                            default: cur_tech,
+                        };
+                        if (m.tech_options) tf.options = m.tech_options;
+                        fields.push(tf);
+                    }
+                    if (!fields.length) {
+                        frappe.msgprint(__("No Bay or Technician fields found on Workshop Job Card."));
+                        return;
+                    }
+
+                    frappe.prompt(
+                        fields,
+                        (vals) => {
+                            frappe.call({
+                                method: "workshop_dealership.workshop_dealership.page.workshop_floor.workshop_floor.assign_mobile_bay_tech",
+                                args: {
+                                    job_card_name: jc_name,
+                                    bay_number: vals.bay_number || "",
+                                    technician: vals.technician || "",
+                                },
+                                freeze: true,
+                                freeze_message: __("Updating Bay & Technician..."),
+                                callback() {
+                                    frappe.show_alert({ message: __("Updated Bay / Tech for {0}", [reg_no]), indicator: "green" });
+                                    render_list_view();
+                                },
+                            });
+                        },
+                        __("Assign Bay & Technician — {0}", [reg_no]),
+                        __("Save Assignment")
+                    );
+                },
+            });
+        });
+
         $root.off("click", ".wf-tab").on("click", ".wf-tab", function () {
             const next_status = $(this).attr("data-status") || "Active";
             if (page.current_filter === next_status) return;
@@ -250,9 +311,10 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                                 ${bay_val ? `<span class="badge" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;font-weight:700;">Bay: ${frappe.utils.escape_html(bay_val)}</span>` : ""}
                                 ${tech_val ? `<span class="badge" style="background:#f3e8ff;color:#6b21a8;border:1px solid #e9d5ff;font-weight:700;">Tech: ${frappe.utils.escape_html(tech_val)}</span>` : ""}
                             </div>` : ""}
-                            <div style="margin-top:12px;display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
-                                <button class="btn btn-sm btn-primary wf-open-mobile" data-jc="${j.name}" style="height:40px;font-weight:700;">Manage Parts &amp; Work</button>
-                                <button class="btn btn-sm btn-default wf-status" data-jc="${j.name}" data-cur="${j.status}" style="height:40px;font-weight:700;">Status</button>
+                            <div style="margin-top:12px;display:grid;grid-template-columns:1.35fr 1fr 0.85fr;gap:6px;">
+                                <button class="btn btn-sm btn-primary wf-open-mobile" data-jc="${j.name}" style="height:40px;font-weight:700;padding:0 8px;">Manage Parts &amp; Work</button>
+                                <button class="btn btn-sm btn-default wf-assign-bt" data-jc="${j.name}" data-reg="${frappe.utils.escape_html(j.reg_no)}" data-bay="${frappe.utils.escape_html(bay_val)}" data-tech="${frappe.utils.escape_html(tech_val)}" style="height:40px;font-weight:700;padding:0 6px;">Bay / Tech</button>
+                                <button class="btn btn-sm btn-default wf-status" data-jc="${j.name}" data-cur="${j.status}" style="height:40px;font-weight:700;padding:0 6px;">Status</button>
                             </div>
                         </div>
                     `;
