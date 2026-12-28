@@ -257,6 +257,81 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
             });
         });
 
+        if (page.floor_ticker) {
+            clearInterval(page.floor_ticker);
+        }
+        const update_floor_clocks = () => {
+            const now_ms = Date.now();
+            $root.find(".wf-live-clock").each(function () {
+                const raw = $(this).attr("data-start");
+                if (!raw) return;
+                const started_ms = frappe.datetime.str_to_obj(raw).getTime();
+                const diff_sec = Math.max(0, Math.floor((now_ms - started_ms) / 1000));
+                const hrs = String(Math.floor(diff_sec / 3600)).padStart(2, "0");
+                const mins = String(Math.floor((diff_sec % 3600) / 60)).padStart(2, "0");
+                const secs = String(diff_sec % 60).padStart(2, "0");
+                $(this).text(`${hrs}:${mins}:${secs}`);
+            });
+        };
+        page.floor_ticker = setInterval(update_floor_clocks, 1000);
+
+        $root.off("click", ".wf-card-start").on("click", ".wf-card-start", function () {
+            const jc_name = $(this).attr("data-jc");
+            frappe.call({
+                method: "workshop_dealership.workshop_dealership.doctype.workshop_job_card.workshop_job_card.start_job_timer",
+                args: { job_card_name: jc_name },
+                callback(r) {
+                    if (!r.exc) {
+                        frappe.utils.play_sound("submit");
+                        frappe.show_alert({ message: __("Timer started on {0}!", [jc_name]), indicator: "green" });
+                        render_list_view();
+                    }
+                }
+            });
+        });
+
+        $root.off("click", ".wf-card-pause").on("click", ".wf-card-pause", function () {
+            const jc_name = $(this).attr("data-jc");
+            frappe.prompt(
+                [{ label: __("Pause Reason"), fieldname: "notes", fieldtype: "Select", options: ["Lunch / Break", "Waiting Parts", "Awaiting Approval", "End of Shift", "Other"], default: "Lunch / Break", reqd: 1 }],
+                (vals) => {
+                    frappe.call({
+                        method: "workshop_dealership.workshop_dealership.doctype.workshop_job_card.workshop_job_card.stop_job_timer",
+                        args: { job_card_name: jc_name, action: "Paused", notes: vals.notes },
+                        callback(r) {
+                            if (!r.exc) {
+                                frappe.show_alert({ message: __("Paused ({0} hrs logged)", [r.message.session_hours]), indicator: "orange" });
+                                render_list_view();
+                            }
+                        }
+                    });
+                },
+                __("Pause Timer — {0}", [jc_name]),
+                __("Pause")
+            );
+        });
+
+        $root.off("click", ".wf-card-stop").on("click", ".wf-card-stop", function () {
+            const jc_name = $(this).attr("data-jc");
+            frappe.prompt(
+                [{ label: __("Work Completed Notes (Optional)"), fieldname: "notes", fieldtype: "Data" }],
+                (vals) => {
+                    frappe.call({
+                        method: "workshop_dealership.workshop_dealership.doctype.workshop_job_card.workshop_job_card.stop_job_timer",
+                        args: { job_card_name: jc_name, action: "Completed", notes: vals.notes || "" },
+                        callback(r) {
+                            if (!r.exc) {
+                                frappe.show_alert({ message: __("Completed & Locked ({0} hrs total)", [r.message.total_clocked_hours]), indicator: "green" });
+                                render_list_view();
+                            }
+                        }
+                    });
+                },
+                __("Complete Technician Work — {0}", [jc_name]),
+                __("Complete")
+            );
+        });
+
         $root.off("click", ".wf-tab").on("click", ".wf-tab", function () {
             const next_status = $(this).attr("data-status") || "Active";
             if (page.current_filter === next_status) return;
@@ -311,7 +386,22 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                                 ${bay_val ? `<span class="badge" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;font-weight:700;">Bay: ${frappe.utils.escape_html(bay_val)}</span>` : ""}
                                 ${tech_val ? `<span class="badge" style="background:#f3e8ff;color:#6b21a8;border:1px solid #e9d5ff;font-weight:700;">Tech: ${frappe.utils.escape_html(tech_val)}</span>` : ""}
                             </div>` : ""}
-                            <div style="margin-top:12px;display:grid;grid-template-columns:1.35fr 1fr 0.85fr;gap:6px;">
+                            <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:${j.active_timer_start ? "#ecfdf5" : "#f8fafc"};border:1px solid ${j.active_timer_start ? "#6ee7b7" : "#e2e8f0"};display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <div style="font-size:12px;font-weight:700;color:${j.active_timer_start ? "#065f46" : "#475569"};">
+                                    ${j.active_timer_start
+                                        ? `<span>&#9201; LIVE: <b class="wf-live-clock" data-start="${frappe.utils.escape_html(j.active_timer_start)}" style="font-family:monospace;font-size:13.5px;color:#047857;">00:00:00</b></span>`
+                                        : `<span>&#9201; Clocked: <b>${j.total_clocked_hours || 0} hrs</b></span>`
+                                    }
+                                </div>
+                                <div style="display:flex;gap:6px;">
+                                    ${j.active_timer_start
+                                        ? `<button class="btn btn-xs btn-warning wf-card-pause" data-jc="${j.name}" style="height:30px;font-weight:700;padding:0 10px;">&#10074;&#10074; Pause</button>
+                                           <button class="btn btn-xs btn-success wf-card-stop" data-jc="${j.name}" style="height:30px;font-weight:700;padding:0 10px;">&#10003; Done</button>`
+                                        : `<button class="btn btn-xs btn-success wf-card-start" data-jc="${j.name}" style="height:30px;font-weight:700;padding:0 12px;">&#9654; Start Work</button>`
+                                    }
+                                </div>
+                            </div>
+                            <div style="margin-top:10px;display:grid;grid-template-columns:1.35fr 1fr 0.85fr;gap:6px;">
                                 <button class="btn btn-sm btn-primary wf-open-mobile" data-jc="${j.name}" style="height:40px;font-weight:700;padding:0 8px;">Manage Parts &amp; Work</button>
                                 <button class="btn btn-sm btn-default wf-assign-bt" data-jc="${j.name}" data-reg="${frappe.utils.escape_html(j.reg_no)}" data-bay="${frappe.utils.escape_html(bay_val)}" data-tech="${frappe.utils.escape_html(tech_val)}" style="height:40px;font-weight:700;padding:0 6px;">Bay / Tech</button>
                                 <button class="btn btn-sm btn-default wf-status" data-jc="${j.name}" data-cur="${j.status}" style="height:40px;font-weight:700;padding:0 6px;">Status</button>
@@ -338,6 +428,7 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                 }
 
                 apply_floor_search();
+                update_floor_clocks();
             }
         });
     };

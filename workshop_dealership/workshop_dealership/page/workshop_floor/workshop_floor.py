@@ -61,7 +61,7 @@ def get_mobile_jobs(status_filter="Active"):
         filters["status"] = ["not in", ["Invoiced"]]
 
     fields = ["name", "vehicle", "customer", "job_type", "status", "grand_total", "modified"]
-    for col in ["bay_number", "technician", "assigned_technician"]:
+    for col in ["bay_number", "technician", "assigned_technician", "total_clocked_hours", "active_timer_start", "timer_status"]:
         if frappe.db.has_column("Workshop Job Card", col):
             fields.append(col)
 
@@ -85,6 +85,18 @@ def get_mobile_jobs(status_filter="Active"):
         j["bay_number"] = j.get("bay_number") or "-"
         j["unissued_count"] = frappe.db.count("Job Card Part", {"parent": j.name, "is_issued": 0, "is_returned": 0})
         j["total_parts"] = frappe.db.count("Job Card Part", {"parent": j.name, "is_returned": 0})
+        j["total_clocked_hours"] = round(float(j.get("total_clocked_hours") or 0), 2)
+        active_start = j.get("active_timer_start")
+        if not active_start and frappe.db.exists("DocType", "Job Card Time Log"):
+            open_log = frappe.db.get_value(
+                "Job Card Time Log",
+                {"parent": j.name, "end_time": ["is", "not set"]},
+                "start_time",
+                order_by="idx desc",
+            )
+            if open_log:
+                active_start = open_log
+        j["active_timer_start"] = str(active_start) if active_start else ""
 
     return jobs
 
