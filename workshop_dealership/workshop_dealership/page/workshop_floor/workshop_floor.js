@@ -148,6 +148,13 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
             <div class="wf-list"><div class="text-center text-muted" style="padding:30px;">Loading vehicles...</div></div>
         `);
 
+        $root.off("click", ".wf-tab").on("click", ".wf-tab", function () {
+            const next_status = $(this).attr("data-status") || "Active";
+            if (page.current_filter === next_status) return;
+            page.current_filter = next_status;
+            render_list_view();
+        });
+
         frappe.call({
             method: "workshop_dealership.workshop_dealership.page.workshop_floor.workshop_floor.get_mobile_jobs",
             args: { status_filter: page.current_filter },
