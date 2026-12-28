@@ -245,6 +245,11 @@ frappe.pages["workshop-floor"].on_page_load = function (wrapper) {
                                 <span><b>${frappe.utils.escape_html(j.customer_name || "Internal Stock")}</b></span>
                                 <span>${j.name} &nbsp;|&nbsp; ${pick_badge}</span>
                             </div>
+                            ${(bay_val || tech_val) ? `
+                            <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+                                ${bay_val ? `<span class="badge" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;font-weight:700;">Bay: ${frappe.utils.escape_html(bay_val)}</span>` : ""}
+                                ${tech_val ? `<span class="badge" style="background:#f3e8ff;color:#6b21a8;border:1px solid #e9d5ff;font-weight:700;">Tech: ${frappe.utils.escape_html(tech_val)}</span>` : ""}
+                            </div>` : ""}
                             <div style="margin-top:12px;display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
                                 <button class="btn btn-sm btn-primary wf-open-mobile" data-jc="${j.name}" style="height:40px;font-weight:700;">Manage Parts &amp; Work</button>
                                 <button class="btn btn-sm btn-default wf-status" data-jc="${j.name}" data-cur="${j.status}" style="height:40px;font-weight:700;">Status</button>
